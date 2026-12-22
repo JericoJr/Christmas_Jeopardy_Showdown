@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="images.js?v=202612212130-x4"></script>
-<script src="questions.js?v=202612212130-x4"></script>
+<script src="images.js?v=202612212200-x5"></script>
+<script src="questions.js?v=202612212200-x5"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -423,13 +423,15 @@ function putItem(o){const old=ITEMS[o.id];o.ts=Math.max(Date.now(),old?old.ts+1:
 let bankT=null;
 function takeItem(raw){const c=cleanItem(raw);if(!c)return false;const old=ITEMS[c.id];if(old&&old.ts>=c.ts)return false;if(!old&&Object.keys(ITEMS).length>=MAX_ITEMS)return false;ITEMS[c.id]=c;
   clearTimeout(bankT);bankT=setTimeout(()=>{saveItems();buildShared();if(view==='setup'||view==='bank'){const a=document.activeElement;if(view==='bank')bankRefresh();else if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}},150);return true}
-const Sync={cl:[],on:0,started:false,seenOn:[],
+const Sync={cl:[],started:false,seenOn:[],reply:[],me:Math.random().toString(36).slice(2),
   start(){if(this.started)return;this.started=true;const load=(urls)=>{const u=urls.shift();if(!u){this.started=false;return}const el=document.createElement('script');el.src=u;el.async=true;el.onload=()=>this.open();el.onerror=()=>{el.remove();load(urls)};document.head.appendChild(el)};
     window.mqtt?this.open():load(['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js'])},
   open(){SYNC_URLS.forEach((url,n)=>{let c;try{c=window.mqtt.connect(url,{clientId:'cjs-'+uid()+uid(),clean:true,reconnectPeriod:5000,connectTimeout:12000,keepalive:45})}catch{return}
     this.cl[n]=c;const have=this.seenOn[n]={};let t=null;
-    c.on('connect',()=>{this.paint();c.subscribe(SYNC_TOPIC+'+',{qos:1},()=>{clearTimeout(t);t=setTimeout(()=>{/* pass on anything this relay is missing */Object.values(ITEMS).forEach(o=>{if(!(have[o.id]>=o.ts))this.pub(c,o)})},2500)})});
-    c.on('message',(topic,buf)=>{if(!topic.startsWith(SYNC_TOPIC)||buf.length>4000)return;let o;try{o=JSON.parse(buf.toString())}catch{return}if(!o||topic!==SYNC_TOPIC+o.id)return;have[o.id]=Math.max(have[o.id]||0,+o.ts||0);
+    c.on('connect',()=>{this.paint();c.subscribe(SYNC_TOPIC+'+',{qos:1},()=>{/* ask any other open copy of the game for its questions (some relays don't store them) */try{c.publish(SYNC_TOPIC+'hello',this.me,{qos:0})}catch{}clearTimeout(t);t=setTimeout(()=>{/* pass on anything this relay is missing */Object.values(ITEMS).forEach(o=>{if(!(have[o.id]>=o.ts))this.pub(c,o)})},2500)})});
+    c.on('message',(topic,buf)=>{if(!topic.startsWith(SYNC_TOPIC)||buf.length>4000)return;
+      if(topic===SYNC_TOPIC+'hello'){if(buf.toString()!==this.me&&!this.reply[n])this.reply[n]=setTimeout(()=>{this.reply[n]=null;Object.values(ITEMS).forEach(o=>this.pub(c,o))},300+Math.random()*900);return}
+      let o;try{o=JSON.parse(buf.toString())}catch{return}if(!o||topic!==SYNC_TOPIC+o.id)return;have[o.id]=Math.max(have[o.id]||0,+o.ts||0);
       if(takeItem(o))this.cl.forEach((d,k)=>{if(k!==n&&d&&d.connected&&!(this.seenOn[k]&&this.seenOn[k][o.id]>=o.ts))this.pub(d,ITEMS[o.id])})});
     ['close','offline','error'].forEach(e=>c.on(e,()=>this.paint()))})},
   pub(c,o){try{c.publish(SYNC_TOPIC+o.id,JSON.stringify(o),{qos:1,retain:true})}catch{}},
@@ -448,6 +450,7 @@ function bankHTML(){const c=bk.cat&&bankCat();return c?bankCatHTML(c):bankListHT
 function catButton(c){const n=addedTo(c.key).length,k=c.own?rowsDone(c.key):5;return `<button class="titem" data-act="bk-cat" data-k="${esc(c.key)}"><span style="flex:1;min-width:0"><b>${esc(c.name)}</b></span><span class="${c.own?(k===5?'ok':'no'):'muted'}">${c.own?(k===5?`✓ ${n} questions`:`${k} of 5 values`):n?`+${n} added`:''}</span></button>`}
 function bankListInner(){const all=catList(),own=all.filter(c=>c.own),old=oldBday();return `
   ${own.length?`<div class="card"><h2>Added by us</h2><div class="tlist">${own.map(catButton).join('')}</div><span class="note">A category joins the game once it has a question for every value, 100 to 500.</span></div>`:''}
+  ${ownTotal()?`<div class="card"><div class="row"><span class="note" style="flex:1;min-width:200px"><b>Backup:</b> copy everything you’ve added as text and keep it somewhere safe.</span><button class="btn-sm" data-act="bk-backup">Copy all added questions</button></div><textarea id="bk-text" hidden readonly rows="5" aria-label="All added questions"></textarea></div>`:''}
   ${old?`<div class="card"><span class="note">This device still has ${old.qs.length} questions from the old birthday category. Bringing them over shares them with everyone who opens the game.</span><div><button class="btn-sm" data-act="bk-old">Bring them over as “${esc(old.name)}”</button></div></div>`:''}
   <div class="card"><h2>Add to a built-in category</h2><div class="catpick bkcats">${all.filter(c=>!c.own).map(catButton).join('')}</div><span class="note">Song categories aren’t listed, because their questions need music.</span></div>`}
 function bankListHTML(){return `${header('Questions & categories')}
@@ -503,6 +506,7 @@ function bankAct(a,b){const top=()=>window.scrollTo(0,0),msg=bk.msg;bk.msg='';if
   else if(a==='bk-pick'){bk.pick=!bk.pick}
   else if(a==='bk-copy'){const id=b.dataset.id,m=/^B(\d+)\.(\d+)$/.exec(id);let o;if(m){const q=BASE_CATS[+m[1]]?.bank.base[+m[2]];if(!q)return;o={l:q[0],q:q[1],a:q[2],h:q[3],x:String(q[4]).replace(/\|/g,', '),img:q[6]?q[6].img:''}}else{const s=ITEMS[id];if(!s||s.del)return;o={l:s.l,q:s.q,a:s.a,h:s.h,x:s.x,img:s.img}}
     putItem(Object.assign({id:uid()+uid().slice(0,4),t:'q',cat:bk.cat},o));if(!bk.id&&!bk.d.q)bk.d.l=nextLevel(bk.cat,bk.d.l);const seg=document.querySelector('#bkform .seg');if(seg)seg.outerHTML=lvBtns();bankRefresh()}
+  else if(a==='bk-backup'){const txt=catList().map(c=>{const l=addedTo(c.key).sort((x,y)=>x.l-y.l);return l.length?`${c.name}\n`+l.map(o=>`${o.l*100} | ${o.q} | ${o.a}${o.h?` | hint: ${o.h}`:''}${o.x?` | also accept: ${o.x}`:''}`).join('\n'):''}).filter(Boolean).join('\n\n'),ta=$('#bk-text');ta.value=txt;const show=()=>{ta.hidden=false;ta.select()};try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied'},show)}catch{show()}}
   else if(a==='bk-old'){const o=oldBday();if(!o)return;const c=putItem({id:uid()+uid().slice(0,4),t:'c',name:o.name});o.qs.forEach(q=>putItem({id:uid()+uid().slice(0,4),t:'q',cat:c.id,l:q.level,q:q.q,a:q.a,h:q.h,x:String(q.alt||'').replace(/\|/g,', '),img:''}));store.set('xjs.bday',null);bk.cat=c.id;bk.d=newDraft(nextLevel(c.id,1));render();top()}}
 let custom=store.get('xjs.custom',[]);
 let S=store.get('xjs.host',null);
@@ -513,7 +517,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612212130-x4';
+const APP_VERSION='202612212200-x5';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1470,7 +1474,7 @@ function lobbyHTML(inOverlay){
     <div class="row"><input id="newteam" maxlength="24" placeholder="New team name (optional)" style="flex:1;min-width:0" aria-label="New team name"><button class="btn-sm" data-act="add-team">Add team</button></div>
     <div class="row"><span class="note"><b style="color:var(--text)">No phones?</b> Make the teams yourself, then type each player’s name into their team. You run the whole game and score it from here.</span><div class="spacer"></div><button class="btn-sm" data-act="quick-teams" data-n="2">Add 2 teams</button><button class="btn-sm" data-act="quick-teams" data-n="3">Add 3</button><button class="btn-sm" data-act="quick-teams" data-n="4">Add 4</button></div>
     <span class="note">Every player starts on their own team (Team 1, Team 2, ...). Teams can be any size, and players can leave their team to join another. Renaming a team is optional.</span></div>
-  <div class="row">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-bad btn-sm" data-act="end-game">End game</button><button class="btn-gold" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>
+  <div class="row">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><button data-act="bk-open">➕ Add questions</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-bad btn-sm" data-act="end-game">End game</button><button class="btn-gold" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>
   ${confirmEnd?endConfirmHTML():''}`;
 }
 function hostHTML(){
@@ -1808,7 +1812,7 @@ document.addEventListener('click',e=>{
     case 'go-player':view='player';render();break;
     case 'go-display':ThemeSpot.prepare();audio();view='display';if(D.step==='live'&&D.code){PS=null;PSkey='';clientOpen(D.code,'display');keepAwake()}render();break;
     case 'src':setup.source=b.dataset.v;if(setup.source==='custom'&&!setup.customId&&custom[0])setup.customId=custom[0].id;saveSetup();render();break;
-    case 'bk-open':case 'bk-back':case 'bk-new':case 'bk-cat':case 'bk-lvl':case 'bk-save':case 'bk-edit':case 'bk-cancel':case 'bk-del':case 'bk-delcat':case 'bk-pick':case 'bk-copy':case 'bk-old':bankAct(a,b);break;
+    case 'bk-open':case 'bk-back':case 'bk-new':case 'bk-cat':case 'bk-lvl':case 'bk-save':case 'bk-edit':case 'bk-cancel':case 'bk-del':case 'bk-delcat':case 'bk-pick':case 'bk-copy':case 'bk-old':case 'bk-backup':bankAct(a,b);break;
     case 'preset':setup.preset=b.dataset.v;saveSetup();render();break;
     case 'skipcat':{const n=b.dataset.v,k=setup.skip||(setup.skip=[]);const i=k.indexOf(n);if(i>=0)k.splice(i,1);else k.push(n);saveSetup();render();break}
     case 'skip-none':setup.skip=[];saveSetup();render();break;
