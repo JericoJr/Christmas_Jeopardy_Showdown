@@ -26,7 +26,7 @@ On the setup screen or the host screen, tap **➕ Add questions**.
 - **Reuse questions:** open **Add questions from other categories** inside a category and tap **Add**.
 - **Everyone gets them:** additions, edits and deletions reach every open copy of the game within a few seconds, and anyone who opens it later gets them too. New questions are used from the next board you create. A board already in play doesn't change.
 
-How sharing works: each device keeps a full copy, and the copies are passed along through two free public message relays (EMQX and HiveMQ), with no account. Anyone with the game link can add, edit or delete these questions, and they aren't private. The relays don't promise to keep messages forever. If one loses them, the next device that opens the game with a copy puts them back. For questions you never want to lose, add them to `questions.js`.
+How sharing works: each device keeps a full copy, and the copies are passed along through free public message relays (Eclipse, EMQX and HiveMQ), with no account. Anyone with the game link can add, edit or delete these questions, and they aren't private. The relays don't promise to keep messages forever. If one loses them, the next device that opens the game with a copy puts them back. For questions you never want to lose, add them to `questions.js`.
 
 ## Categories
 
