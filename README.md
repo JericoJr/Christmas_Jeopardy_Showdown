@@ -38,10 +38,10 @@ Added questions are kept in **`added.json`** in this repo, and everyone who open
 
 ## Categories
 
-- **Christmas:** Christmas Movies, Christmas Around the World, Christmas Traditions, Santa & Friends, Christmas Treats, The First Christmas, Emoji Christmas, Finish the Carol
-- **Songs:** Name That Carol, Christmas Hits, Who Sings It?, Pinoy Christmas Songs
-- **Filipino:** Pinoy Food, Proud to Be Pinoy, Paskong Pinoy, Tagalog 101
-- **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Music Mix, Tech & Internet, Rhyme Time, Emoji Movies, Story Time, The Human Body
+- **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol
+- **Songs:** Name That Carol, Christmas Hits
+- **Filipino:** Pinoy Food, Proud to Be Pinoy, Tagalog 101
+- **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Technology, Emoji Movies
 
 A random board has one song category, one Christmas, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
 
@@ -50,10 +50,10 @@ The game remembers which questions this device has used and saves them for last,
 ### Song categories
 
 - **Name That Carol** is played by the game itself. It works anywhere, with no Spotify.
-- **Christmas Hits**, **Who Sings It?** and **Pinoy Christmas Songs** play 10-second clips from Spotify. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
+- **Christmas Hits** plays 10-second clips from Spotify. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
 - The host taps **Play clip**, and can also play any part of the full song.
 - Clips start around the second chorus. If one starts in a bad spot, open **Song Tuner** and mark a better one.
-- No Spotify tonight? Open **Categories in the mix** and turn off the three Spotify categories.
+- No Spotify tonight? Open **Categories in the mix** and turn off Christmas Hits.
 
 ## Adding your own questions
 

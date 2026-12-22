@@ -13,7 +13,19 @@
   const star=(cx,cy,R,rot,c)=>{let p='';for(let i=0;i<10;i++){const a=(rot-90+i*36)*Math.PI/180,q=i%2?R*.382:R;p+=(cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${p}" fill="${c}"/>`};
   /* the Philippine sun: eight groups of rays */
   const sun=(cx,cy)=>{let s='';for(let i=0;i<8;i++)s+=`<g transform="translate(${cx} ${cy}) rotate(${i*45})"><polygon points="-3,-18 3,-18 0,-40" fill="#fcd116"/><polygon points="-8,-17 -3,-18 -7,-34" fill="#fcd116"/><polygon points="8,-17 3,-18 7,-34" fill="#fcd116"/></g>`;return s+`<circle cx="${cx}" cy="${cy}" r="18" fill="#fcd116"/>`};
+  /* a star at (cx,cy) with one point aimed at (tx,ty) */
+  const aim=(cx,cy,R,tx,ty,c)=>star(cx,cy,R,Math.atan2(ty-cy,tx-cx)*180/Math.PI+90,c);
   window.GAME_ART={
+    'italy':flag(bands([['#008c45',1],['#f4f9ff',1],['#cd212a',1]],true)),
+    'uk':flag('<svg width="360" height="240" viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#ffffff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#ffffff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>'),
+    'china':flag(r(0,0,360,240,'#ee1c25')+star(60,60,36,0,'#ffff00')+[[120,24],[144,48],[144,84],[120,108]].map(([x,y])=>aim(x,y,12,60,60,'#ffff00')).join('')),
+    'switzerland':flag(r(0,0,360,240,'#da291c')+r(157,45,46,150,'#ffffff')+r(105,97,150,46,'#ffffff')),
+    'greece':flag(bands(Array.from({length:9},(_,i)=>[i%2?'#ffffff':'#0d5eaf',1]))+r(0,0,133.3,133.8,'#0d5eaf')+r(53.3,0,26.7,133.4,'#ffffff')+r(0,53.3,133.3,26.7,'#ffffff')),
+    'jamaica':flag(r(0,0,360,240,'#009b3a')+'<polygon points="0,0 180,120 0,240" fill="#000000"/><polygon points="360,0 180,120 360,240" fill="#000000"/><path d="M0 0L360 240M360 0L0 240" stroke="#fed100" stroke-width="44"/>'),
+    'norway':flag(r(0,0,360,240,'#ba0c2f')+r(98.2,0,65.5,240,'#ffffff')+r(0,90,360,60,'#ffffff')+r(114.5,0,32.7,240,'#00205b')+r(0,105,360,30,'#00205b')),
+    'nigeria':flag(bands([['#008751',1],['#ffffff',1],['#008751',1]],true)),
+    'botswana':flag(bands([['#75aadb',9],['#ffffff',1],['#000000',4],['#ffffff',1],['#75aadb',9]])),
+    'madagascar':flag(r(0,0,120,240,'#ffffff')+r(120,0,240,120,'#fc3d32')+r(120,120,240,120,'#007e3a')),
     'japan':flag(r(0,0,360,240,'#ffffff')+'<circle cx="180" cy="120" r="72" fill="#bc002d"/>'),
     'philippines':flag(r(0,0,360,120,'#0038a8')+r(0,120,360,120,'#ce1126')+'<polygon points="0,0 208,120 0,240" fill="#ffffff"/>'+sun(69,120)+star(19,30,13,18,'#fcd116')+star(19,210,13,-18,'#fcd116')+star(176,120,13,90,'#fcd116')),
     'france':flag(bands([['#000091',1],['#ffffff',1],['#e1000f',1]],true)),
