@@ -9,10 +9,10 @@
 <title>Christmas Jeopardy Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="images.js?v=202612212200-x5"></script>
-<script src="questions.js?v=202612212200-x5"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="images.js?v=202612212230-x6"></script>
+<script src="questions.js?v=202612212230-x6"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -418,13 +418,13 @@ function buildShared(){for(let i=BANK.length-1;i>=0;i--)if(BANK[i].group===MINE)
     c.bank.q=[...c.bank.base,...add]});
   live('c').sort((a,b)=>b.ts-a.ts).forEach(c=>{if(rowsDone(c.id)===5)BANK.unshift({id:'u-'+c.id,name:c.name,group:MINE,q:addedTo(c.id).map(toRow)})})}
 buildShared();
-function putItem(o){const old=ITEMS[o.id];o.ts=Math.max(Date.now(),old?old.ts+1:0);const c=cleanItem(o);if(!c)return null;ITEMS[c.id]=c;saveItems();buildShared();Sync.send(c);return c}
+function putItem(o){const old=ITEMS[o.id];o.ts=Math.max(Date.now(),old?old.ts+1:0);const c=cleanItem(o);if(!c)return null;ITEMS[c.id]=c;saveItems();buildShared();Sync.send(c);Git.soon(4000);return c}
 /* something arrived from another device */
 let bankT=null;
 function takeItem(raw){const c=cleanItem(raw);if(!c)return false;const old=ITEMS[c.id];if(old&&old.ts>=c.ts)return false;if(!old&&Object.keys(ITEMS).length>=MAX_ITEMS)return false;ITEMS[c.id]=c;
-  clearTimeout(bankT);bankT=setTimeout(()=>{saveItems();buildShared();if(view==='setup'||view==='bank'){const a=document.activeElement;if(view==='bank')bankRefresh();else if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}},150);return true}
+  clearTimeout(bankT);bankT=setTimeout(()=>{saveItems();buildShared();if(Git.key()&&Git.dirty())Git.soon(5000);Git.paint();if(view==='setup'||view==='bank'){const a=document.activeElement;if(view==='bank')bankRefresh();else if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}},150);return true}
 const Sync={cl:[],started:false,seenOn:[],reply:[],me:Math.random().toString(36).slice(2),
-  start(){if(this.started)return;this.started=true;const load=(urls)=>{const u=urls.shift();if(!u){this.started=false;return}const el=document.createElement('script');el.src=u;el.async=true;el.onload=()=>this.open();el.onerror=()=>{el.remove();load(urls)};document.head.appendChild(el)};
+  start(){if(this.started)return;this.started=true;const load=(urls)=>{const u=urls.shift();if(!u){this.started=false;return}const el=document.createElement('script');el.src=u;el.async=true;el.integrity='sha384-Bi12oAdYr14AFkifhhBlMiJVpDvueq9uEXPV1B+vtGzvngGIdSIi/k4kDG+YDnyY';el.crossOrigin='anonymous';el.onload=()=>this.open();el.onerror=()=>{el.remove();load(urls)};document.head.appendChild(el)};
     window.mqtt?this.open():load(['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js'])},
   open(){SYNC_URLS.forEach((url,n)=>{let c;try{c=window.mqtt.connect(url,{clientId:'cjs-'+uid()+uid(),clean:true,reconnectPeriod:5000,connectTimeout:12000,keepalive:45})}catch{return}
     this.cl[n]=c;const have=this.seenOn[n]={};let t=null;
@@ -439,6 +439,59 @@ const Sync={cl:[],started:false,seenOn:[],reply:[],me:Math.random().toString(36)
   live(){return this.cl.some(c=>c&&c.connected)},
   html(){return this.live()?'<span class="pill"><i class="dot live"></i>Shared live</span>':'<span class="pill"><i class="dot"></i>Not connected: saved on this device, shares when you’re back online</span>'},
   paint(){document.querySelectorAll('[data-sync]').forEach(el=>{el.innerHTML=this.html()})}};
+/* ---------- added.json in the GitHub repo: the permanent copy of added questions ----------
+   Everyone reads it. Only a device where the owner has saved a GitHub key writes it. The key stays in that browser
+   and is only ever sent to api.github.com. */
+const GH={owner:'JericoJr',repo:'Christmas_Jeopardy_Showdown',file:'added.json',branch:'main'};
+const GH_KEY_URL='https://github.com/settings/personal-access-tokens/new?name=Christmas+Jeopardy+questions&description=Saves+added+questions+to+the+game&target_name='+GH.owner+'&expires_in=90&contents=write';
+const b64enc=t=>{const u=new TextEncoder().encode(t);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const Git={have:{},busy:false,t:null,last:0,err:'',fails:0,
+  key(){return store.get('xjs.gh','')||''},
+  read(txt){let o;try{o=JSON.parse(txt)}catch{return null}const m={};(o&&Array.isArray(o.items)?o.items:[]).forEach(x=>{const c=cleanItem(x);if(c&&!(m[c.id]&&m[c.id].ts>=c.ts))m[c.id]=c});return m},
+  take(m){if(!m)return;Object.values(m).forEach(o=>{if(!(this.have[o.id]>=o.ts))this.have[o.id]=o.ts;takeItem(o)})},
+  /* one item per line, so the file is easy to read on GitHub */
+  text(list){return '{\n"about": "Questions and categories added inside the game. The game writes this file by itself. A line with \\"del\\" is a deleted item.",\n"items": [\n'+list.sort((a,b)=>a.ts-b.ts).map(o=>JSON.stringify(o)).join(',\n')+'\n]\n}\n'},
+  async load(){const q='?t='+Date.now(),urls=[GH.file+q,`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${GH.file}${q}`];
+    await Promise.all(urls.map(async u=>{try{const r=await fetch(u,{cache:'no-store'});if(r.ok)this.take(this.read(await r.text()))}catch{}}));if(this.key()&&this.dirty())this.soon(1000)},
+  dirty(){return Object.values(ITEMS).filter(o=>!(this.have[o.id]>=o.ts)).length},
+  /* wait for a short pause in the editing, and leave at least 20 seconds between saves */
+  soon(ms){if(!this.key()||this.stopped)return;clearTimeout(this.t);this.t=setTimeout(()=>this.save(),Math.max(ms,this.last+20000-Date.now()));this.paint()},
+  api(path,o){return fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/${path}`,Object.assign({cache:'no-store'},o,{headers:{Authorization:'Bearer '+this.key(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}))},
+  bad(st){return st===401?'GitHub didn’t accept the key. It may have expired or been deleted. Make a new one.':st===403||st===404?'This key can’t write to the repo. Make a new one with Contents set to “Read and write” for '+GH.repo+'.':''},
+  async save(){if(this.busy||!this.key())return;this.busy=true;this.paint();let ok=false,wait=30000;
+    try{for(let i=0;i<4&&!ok;i++){const g=await this.api(`contents/${GH.file}?ref=${GH.branch}&t=${Date.now()}`);let sha,m={};
+        if(g.ok){const j=await g.json();sha=j.sha;m=this.read(b64dec(j.content||''));if(!m)throw{msg:'added.json in the repo has a typo in it, so the game won’t overwrite it. Fix or delete that file on GitHub.'}}
+        else if(g.status!==404)throw{st:g.status};
+        this.have={};this.take(m);const all=Object.assign({},m);let n=0;Object.values(ITEMS).forEach(o=>{if(!(all[o.id]&&all[o.id].ts>=o.ts)){all[o.id]=o;n++}});
+        if(!n){ok=true;break}
+        const p=await this.api(`contents/${GH.file}`,{method:'PUT',body:JSON.stringify({message:`Save questions added in the game (${n} change${n===1?'':'s'})`,content:b64enc(this.text(Object.values(all))),branch:GH.branch,sha})});
+        if(p.ok){Object.values(all).forEach(o=>{this.have[o.id]=o.ts});ok=true}
+        else if(p.status===409||p.status===422)await new Promise(r=>setTimeout(r,800+Math.random()*1200));else throw{st:p.status}}
+      this.err=ok?'':'GitHub is busy. Trying again soon.';this.fails=ok?0:this.fails+1}
+    catch(e){const b=e.msg||this.bad(e.st);this.err=b||'Couldn’t reach GitHub. Trying again soon.';this.stopped=!!b;this.fails++;wait=Math.min(300000,30000*this.fails)}
+    this.busy=false;this.last=Date.now();if(ok){if(this.dirty())this.soon(3000)}else if(!this.stopped)this.soon(wait);this.paint()},
+  /* check a new key by writing a loose test object, which changes nothing in the repo */
+  async link(k){store.set('xjs.gh',k);this.stopped=false;this.err='';let st=0;try{const r=await this.api('git/blobs',{method:'POST',body:JSON.stringify({content:'ok',encoding:'utf-8'})});st=r.status;if(r.ok){this.last=0;this.soon(100);return ''}}catch{}
+    store.set('xjs.gh','');return this.bad(st)||'Couldn’t reach GitHub. Check your internet and try again.'},
+  html(){if(!this.key())return '';const n=this.dirty();return this.err?`<b class="no">${esc(this.err)}</b>`:this.busy?'<b>Saving to GitHub…</b>':n?`<b>${n} change${n===1?'':'s'} waiting to save…</b>`:'<b class="ok">✓ Everything is saved to GitHub</b>'},
+  paint(){document.querySelectorAll('[data-git]').forEach(el=>{el.innerHTML=this.html()})}};
+let ghMsg='';
+function gitCardHTML(){return Git.key()?`<div class="card"><h2>Saved to your GitHub repo</h2><span class="note" data-git role="status">${Git.html()}</span>
+    <span class="note">This device saves every change to <b>${GH.file}</b> in ${GH.repo}, and everyone who opens the game loads it. Questions other people add are saved when this device has the game open.</span>
+    <div class="row"><button class="btn-sm" data-act="gh-now">Save now</button><button class="btn-sm btn-ghost" data-act="gh-off">Remove the key from this device</button></div></div>`
+  :`<details class="card" ${ghMsg?'open':''}><summary class="eyebrow" style="cursor:pointer">Game owner: save questions to GitHub</summary>
+    <span class="note">Do this once, on the device you use most. Then every change saves to your repo by itself.</span>
+    <ol class="steps"><li><a href="${GH_KEY_URL}" target="_blank" rel="noopener" style="color:var(--gold)">Open GitHub’s new key page</a> and sign in as ${GH.owner}. The name and expiration are filled in for you.</li>
+      <li>Under <b>Repository access</b>, pick <b>Only select repositories</b> and choose <b>${GH.repo}</b>.</li>
+      <li>Under <b>Permissions</b>, check that <b>Contents</b> says <b>Read and write</b>.</li>
+      <li>Tap <b>Generate token</b>, copy it, and paste it here.</li></ol>
+    <div class="row"><input id="gh-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="GitHub key" placeholder="github_pat_…" style="flex:1;min-width:180px"><button class="btn-gold" data-act="gh-save">Save key</button></div>
+    ${ghMsg?`<span class="no" role="alert">${esc(ghMsg)}</span>`:''}
+    <span class="note">The key stays in this browser and is only sent to GitHub. Don’t share it, and don’t do this on a borrowed device.</span></details>`}
+async function gitAct(a,b){if(a==='gh-save'){const inp=$('#gh-key'),k=(inp?inp.value:'').trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(k)){ghMsg='That doesn’t look like a GitHub key. It starts with github_pat_.';render();return}b.disabled=true;b.textContent='Checking…';ghMsg=await Git.link(k);if(view==='bank'&&!bk.cat)render()}
+  else if(a==='gh-now'){Git.stopped=false;Git.err='';Git.last=0;clearTimeout(Git.t);Git.save()}
+  else if(a==='gh-off'){clearTimeout(Git.t);store.set('xjs.gh','');Git.err='';Git.stopped=false;ghMsg='';render()}}
 /* ---------- the question editor ---------- */
 const newDraft=l=>({l:l||1,q:'',a:'',h:'',x:''});
 let bk={from:'setup',cat:null,id:null,d:newDraft(),name:'',find:'',msg:'',ask:null};
@@ -457,7 +510,8 @@ function bankListHTML(){return `${header('Questions & categories')}
   <div class="row"><button class="btn-ghost" data-act="bk-back">Back</button><div class="spacer"></div><span data-sync>${Sync.html()}</span></div>
   <div class="card bankcard"><h2><label for="bk-name" style="all:unset">New category</label></h2><div class="row"><input id="bk-name" data-bk="name" maxlength="40" value="${esc(bk.name)}" placeholder="Like “90s Kids” or “Family Trivia”" style="flex:1;min-width:180px"><button class="btn-gold" data-act="bk-new">Create</button></div>
     ${bk.msg?`<span class="note"><b>${esc(bk.msg)}</b></span>`:''}<span class="note">Anyone who opens the game can see what you add, so leave out private details.</span></div>
-  <div id="bklive" class="col" style="gap:18px">${bankListInner()}</div>`}
+  <div id="bklive" class="col" style="gap:18px">${bankListInner()}</div>
+  ${gitCardHTML()}`}
 const lvBtns=()=>`<div class="seg" role="group" aria-label="Value">${VALUES.map((v,i)=>`<button class="${bk.d.l===i+1?'sel':''}" aria-pressed="${bk.d.l===i+1}" data-act="bk-lvl" data-v="${i+1}">${v}</button>`).join('')}</div>`;
 function bankCatInner(c){const add=addedTo(c.key),base=c.own?[]:c.bank.base;return `
   <div class="card"><h2>In this category</h2>${VALUES.map((v,r)=>{const mine=add.filter(o=>o.l===r+1),b=base.filter(q=>q[0]===r+1);return `<div class="bkrow"><span class="bdval">${v}</span><div class="col" style="flex:1;min-width:0">
@@ -477,7 +531,7 @@ function bankCatHTML(c){const d=bk.d;return `${header('Questions & categories')}
     <textarea id="bk-q" data-bk="q" maxlength="400" aria-label="Question" placeholder="Question">${esc(d.q)}</textarea>
     <div class="bdq2"><input id="bk-a" data-bk="a" maxlength="120" aria-label="Answer" value="${esc(d.a)}" placeholder="Answer"><input id="bk-h" data-bk="h" maxlength="200" aria-label="Hint" value="${esc(d.h)}" placeholder="Hint (optional)"></div>
     <input id="bk-x" data-bk="x" maxlength="300" aria-label="Other accepted answers" value="${esc(d.x)}" placeholder="Other answers to accept, separated by commas (optional)">
-    <div class="row"><button class="btn-gold" data-act="bk-save">${bk.id?'Save changes':'Add question'}</button>${bk.id?'<button class="btn-ghost" data-act="bk-cancel">Cancel</button>':''}<span class="note" role="status"><b>${esc(bk.msg)}</b></span></div></div>
+    <div class="row"><button class="btn-gold" data-act="bk-save">${bk.id?'Save changes':'Add question'}</button>${bk.id?'<button class="btn-ghost" data-act="bk-cancel">Cancel</button>':''}<span class="note" role="status"><b>${esc(bk.msg)}</b></span></div><span class="note" data-git>${Git.html()}</span></div>
   <details class="card" id="bkpick" ${bk.pick?'open':''}><summary class="eyebrow" style="cursor:pointer" data-act="bk-pick">Add questions from other categories</summary>
     <input id="bk-find" data-bk="find" aria-label="Search questions" value="${esc(bk.find)}" placeholder="Search questions, answers or categories"><div id="bkfound" class="col">${pickInner(c)}</div></details>
   <div id="bklive" class="col" style="gap:18px">${bankCatInner(c)}</div>`}
@@ -517,7 +571,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612212200-x5';
+const APP_VERSION='202612212230-x6';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -645,11 +699,12 @@ window.addEventListener('storage',e=>{if(e.key==='ssw.spot.tok'||e.key===null){i
 function tvSpotLinked(){if(view!=='display')return;if(SpotAuth.linked()&&!SpotSDK.player)SpotSDK.init();render()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='host'&&S){shareSpotToken(false);render()}if(!document.hidden&&view==='display')tvSpotLinked()});
 /* "Full song only": don't play Spotify's 30-second mid-song preview */
-const fullOnlyNow=()=>view==='display'?!(PS&&PS.fullOnly===false):!(S&&S.fullOnly===false);
+const fullOnlyNow=()=>view==='display'?!(PS&&PS.fullOnly===false):S?S.fullOnly!==false:store.get('xjs.full',false);
 const ThemeSpot={ctl:null,want:false,made:false,played:false,ok:false,pos:0,dur:0,playingAt:0,lastPos:0,kicked:0,
   id(){const qs=(window.QUESTION_BANK||{}).spotify||{};return typeof spotifyId==='function'?spotifyId(qs.theme||''):''},
   /* true while Spotify has reported it's playing in the last 2 seconds */
   isPlaying(){return Date.now()-this.playingAt<2000},
+  active(){return this.isPlaying()||(this.played&&!this.lastPaused&&Date.now()-(this.lastUpd||0)<6000)},
   kick(){if(!this.ctl||this.isPlaying()||Date.now()-this.kicked<1500)return;if(this.preview&&fullOnlyNow())return;this.kicked=Date.now();
     try{this.played&&this.ctl.resume?this.ctl.resume():this.ctl.play()}catch{}},
   start(){const id=this.id();if(!id)return false;if(!this.want)this.fromTop=true;this.want=true;
@@ -712,7 +767,7 @@ const Music={on:false,kind:null,el:null,timer:null,bus:null,step:0,next:0,prog:(
     if(kind==='show'&&this.buf){const ac=audio();if(ac){this.bus=ac.createGain();this.bus.gain.value=vol('music');this.bus.connect(ac.destination);
       const src=ac.createBufferSource();src.buffer=this.buf;src.loop=true;src.connect(this.bus);src.start(0,this.at%this.buf.duration);this.src=src;this.t0=ac.currentTime-(this.at%this.buf.duration);return}}
     if(kind==='show'&&SpotSDK.ready()&&ThemeSpot.id()){this.sdk=true;SpotSDK.vol(vol('music'));SpotSDK.play();return}
-    if(kind==='show'&&ThemeSpot.start()){this.spot=true;this.hold=ThemeSpot.preview===true||(ThemeSpot.tries=(ThemeSpot.tries||0)+1)>1&&!ThemeSpot.ok?0:Date.now()+2500}
+    if(kind==='show'&&ThemeSpot.start()){this.spot=true;this.hold=(ThemeSpot.preview===true&&fullOnlyNow())||(ThemeSpot.tries=(ThemeSpot.tries||0)+1)>2&&!ThemeSpot.ok?0:Date.now()+7000}
     const ac=audio();if(!ac){this.on=false;this.kind=null;return}
     this.bus=ac.createGain();this.bus.gain.value=vol('music')*0.55;this.bus.connect(ac.destination);this.step=0;this.next=ac.currentTime+0.1;
     this.timer=setInterval(()=>{const a=actx;if(!a||!this.bus)return;if(this.next<a.currentTime)this.next=a.currentTime+0.05;while(this.next<a.currentTime+0.35){this.next+=kind==='show'?this.lounge(this.next):this.tension(this.next);this.step++}},70)},
@@ -726,7 +781,7 @@ const Music={on:false,kind:null,el:null,timer:null,bus:null,step:0,next:0,prog:(
   /* original background tune: a swinging 16-bar game-show loop with sleigh bells, played by the game itself.
      It steps aside whenever the Spotify theme is really playing on this screen. */
   lounge(t){const i=this.step%8,bar=Math.floor(this.step/8)%16,e=60/126/2,d=i%2?e*.72:e*1.28,b=this.bus;
-    if(this.spot&&(ThemeSpot.isPlaying()||Date.now()<this.hold))return d;
+    if(this.spot){if(ThemeSpot.active())this.hold=Date.now()+4000;if(Date.now()<this.hold)return d}
     const f=n=>noteFreq(n),[bass,chord]=LOUNGE.ch[bar],m=LOUNGE.mel[bar][i];
     if(i%2===0)tone(actx,f(bass[i/2]),t,e*1.7,'triangle',.62,b);
     if(i===2||i===5)chord.forEach(n=>tone(actx,f(n),t,e*.9,'triangle',.12,b));
@@ -954,7 +1009,7 @@ function menuAudio(){if(MENU.includes(view))setMusic(musicOn()&&!(S&&displayOn()
 function hostAudio(){if(view!=='host'||!S)return;Music.prog=()=>S&&S.tmr?1-tLeft()/(S.tmr.len||1):0;if(displayOn()||S.sound===false){setMusic(null);return}setMusic(wantMusic(S.phase,!!S.tmr?.run,S.tmusic!==false,!!S.music,!!(curClue()&&curClue().m)))}
 function musicControlsHTML(){return `<div class="row"><label for="musicfile" class="lbl" style="margin:0">Theme from a music file (optional)</label><input type="file" id="musicfile" accept="audio/*,video/*,.mov,.mp4,.m4a" data-music="file" style="width:auto;max-width:100%;min-width:0">${Music.buf?`<span class="pill">♪ ${esc(Music.fname)}</span><button class="btn-sm btn-ghost" data-act="music-builtin">Use the Spotify theme again</button>`:''}
 </div>
-  <span class="note">${Music.buf?'Your file loops with no gap at all and is remembered on this device.':'The game has its own background music, so something always plays. When Spotify is logged in on this screen, the Jeopardy theme takes over. If you hear nothing, tap anywhere once.'} You can choose an audio file (MP3 or M4A) or a video (like a screen recording), and the game plays its sound. Silence at the start and end is trimmed so it loops with no gap. The file stays on this device and is never uploaded.</span>`}
+  <span class="note">${Music.buf?'Your file loops with no gap at all and is remembered on this device.':'The Jeopardy theme plays from Spotify on a loop. Log in to Spotify on this screen for the whole song; without a login Spotify loops a short part of it. If Spotify can’t play at all, the game plays its own tune. If you hear nothing, tap anywhere once.'} You can choose an audio file (MP3 or M4A) or a video (like a screen recording), and the game plays its sound. Silence at the start and end is trimmed so it loops with no gap. The file stays on this device and is never uploaded.</span>`}
 let wakeLock=null;async function keepAwake(){try{if(navigator.wakeLock&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(view==='display'||view==='host'))keepAwake()});
 
@@ -1132,7 +1187,7 @@ function createGame(){
   const keep=S&&S.phase==='lobby'?S:null;
   S={code:keep?.code||newCode(),game:g,settings:clone(setup.settings),teams:keep?.teams||[],members:keep?.members||{},phase:'lobby',used:[0,1,2,3,4].map(()=>[0,0,0,0,0]),dds,
      cur:null,turn:0,answering:null,tried:[],revealed:false,hint:false,epoch:1,buzzOpen:false,tmr:{len:setup.settings.timer*1000,left:setup.settings.timer*1000,run:false,end:0},
-     scored:{},judged:{},ddWager:'',ddTeam:null,final:{wagers:{},marks:{}},inbox:{buzz:[],ans:{},wag:{},fans:{}},tv:false,sound:S?.sound!==false,music:S?S.music!==false:store.get('xjs.music',true)!==false,tmusic:S?.tmusic!==false,fullOnly:S?.fullOnly!==false,vol:Object.assign({},VOL_DEF,S?.vol||store.get('xjs.vols',{}))};
+     scored:{},judged:{},ddWager:'',ddTeam:null,final:{wagers:{},marks:{}},inbox:{buzz:[],ans:{},wag:{},fans:{}},tv:false,sound:S?.sound!==false,music:S?S.music!==false:store.get('xjs.music',true)!==false,tmusic:store.get('xjs.tmusic',false),fullOnly:store.get('xjs.full',false),vol:Object.assign({},VOL_DEF,S?.vol||store.get('xjs.vols',{}))};
   saveHost();return !keep;
 }
 const curClue=()=>S.cur?S.game.cats[S.cur.c].clues[S.cur.r]:null;
@@ -1812,6 +1867,7 @@ document.addEventListener('click',e=>{
     case 'go-player':view='player';render();break;
     case 'go-display':ThemeSpot.prepare();audio();view='display';if(D.step==='live'&&D.code){PS=null;PSkey='';clientOpen(D.code,'display');keepAwake()}render();break;
     case 'src':setup.source=b.dataset.v;if(setup.source==='custom'&&!setup.customId&&custom[0])setup.customId=custom[0].id;saveSetup();render();break;
+    case 'gh-save':case 'gh-now':case 'gh-off':gitAct(a,b);break;
     case 'bk-open':case 'bk-back':case 'bk-new':case 'bk-cat':case 'bk-lvl':case 'bk-save':case 'bk-edit':case 'bk-cancel':case 'bk-del':case 'bk-delcat':case 'bk-pick':case 'bk-copy':case 'bk-old':case 'bk-backup':bankAct(a,b);break;
     case 'preset':setup.preset=b.dataset.v;saveSetup();render();break;
     case 'skipcat':{const n=b.dataset.v,k=setup.skip||(setup.skip=[]);const i=k.indexOf(n);if(i>=0)k.splice(i,1);else k.push(n);saveSetup();render();break}
@@ -1872,10 +1928,10 @@ document.addEventListener('click',e=>{
       Relay.load().then(r=>{relayMsg=r.ok?`<b class="ok">✓ Relay ready.</b> Phones can now join from cellular data or any Wi-Fi.${S&&conns.size?' Players already in the game stay connected.':''}`:`<b class="no">${esc(r.msg)}</b>`;
         if(r.ok&&S&&!conns.size&&view==='host')hostOpen(false);render()});break}
     case 'relay-off':Relay.clear();relayMsg='Relay turned off on this device.';render();break;
-    case 'spot-full':S.fullOnly=S.fullOnly===false;commit();if(!displayOn())ThemeSpot.kick();break;
+    case 'spot-full':S.fullOnly=S.fullOnly===false;store.set('xjs.full',S.fullOnly);commit();if(!displayOn())ThemeSpot.kick();break;
     case 'spot-check':if(view==='display'){sentPv=null;resetSpotify();render();break}if(displayOn()){S.tvSpot=null;S.spotCheck=(S.spotCheck||0)+1;commit()}else{resetSpotify();render()}break;
     case 'autoplay':S.settings.autoplay=!S.settings.autoplay;setup.settings.autoplay=S.settings.autoplay;saveSetup();commit();break;
-    case 'tmusic':S.tmusic=S.tmusic===false;commit();break;
+    case 'tmusic':S.tmusic=S.tmusic===false;store.set('xjs.tmusic',S.tmusic);commit();break;
     case 'clip-play':clipCmd('play');commit();break;
     case 'clip-stop':clipCmd('stop');commit();break;
     case 'clip-pause':clipCmd('pause');commit();break;
@@ -1979,7 +2035,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   const id=e.target.id;if(e.key!=='Enter')return;
-  const map={'bk-name':'bk-new','bk-a':'bk-save','bk-h':'bk-save','bk-x':'bk-save','p-code':'p-join','p-name':'p-join','d-code':'d-code','newteam':'add-team','p-newteam':'p-create'};
+  const map={'gh-key':'gh-save','bk-name':'bk-new','bk-a':'bk-save','bk-h':'bk-save','bk-x':'bk-save','p-code':'p-join','p-name':'p-join','d-code':'d-code','newteam':'add-team','p-newteam':'p-create'};
   if(map[id]){e.preventDefault();$(`[data-act="${map[id]}"]`)?.click()}
   else if(id&&id.startsWith('an-')){e.preventDefault();$(`[data-act="add-name"][data-id="${id.slice(3)}"]`)?.click()}
 });
@@ -2008,7 +2064,8 @@ render();
     for(const k of f){k.y+=k.v*dt*1.6;if(k.y>1.02){k.y=-.02;k.x=Math.random()}cx.beginPath();cx.arc((k.x+Math.sin(t/2400+k.p)*.012)*cv.width,k.y*cv.height,k.r,0,7);cx.fill()}};
   requestAnimationFrame(step)})();
 /* remembered theme file, and the Spotify theme player loaded ahead of time */
-setTimeout(()=>{if(view==='role'||view==='setup'||view==='host')Sync.start()},600);
+setTimeout(()=>{if(view!=='player'&&view!=='display'){Sync.start();Git.load()}},600);
+setInterval(()=>{if(view!=='player'&&view!=='display'&&!document.hidden)Git.load()},90000);
 restoreThemeFile();setTimeout(()=>{if(view==='host'||view==='display'||view==='setup')ThemeSpot.prepare()},300);
 </script>
 </body>

@@ -26,7 +26,15 @@ On the setup screen or the host screen, tap **➕ Add questions**.
 - **Reuse questions:** open **Add questions from other categories** inside a category and tap **Add**.
 - **Everyone gets them:** additions, edits and deletions reach every open copy of the game within a few seconds, and anyone who opens it later gets them too. New questions are used from the next board you create. A board already in play doesn't change.
 
-How sharing works: each device keeps a full copy, and the copies are passed along through free public message relays (Coreflux, EMQX and HiveMQ), with no account. Anyone with the game link can add, edit or delete these questions, and they aren't private. Any device that has the game open sends its full set to newcomers. If nobody has it open, a newcomer depends on what the relays kept, and they don't promise to keep messages. To be sure, open the game on the device that has your questions first. **Copy all added questions** makes a text backup. For questions you never want to lose, add them to `questions.js`.
+### Saved in this repo
+
+Added questions are kept in **`added.json`** in this repo, and everyone who opens the game loads them from there. To turn on saving, open **➕ Add questions → Game owner: save questions to GitHub** on your own device and follow the steps to make a GitHub key. It should be a fine-grained key for this repo only, with **Contents: Read and write**.
+
+- The key is stored only in that browser and is sent only to GitHub. Never put it in a file in this repo.
+- That device then saves every change by itself, a few seconds after you stop editing.
+- Changes also travel live between open copies of the game through free public message relays (Coreflux, EMQX and HiveMQ). Questions added on other devices are saved to the repo when the owner's device has the game open.
+- Anyone with the game link can add, edit or delete these questions, and they aren't private. Every save is a commit, so you can get an older version back from the file's history.
+- When the key expires, the game says so. Make a new one the same way.
 
 ## Categories
 
@@ -95,7 +103,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ### Music and sounds
 
-- **Background music:** plays from the setup screen on: in the lobby, on the board and during questions. While a timer runs, suspenseful timer music takes over. Everything goes quiet when a question needs sound, like the song categories. The game has its own original tune, so music plays with no login. When Spotify is logged in on the screen that plays the sound, the Jeopardy theme from Spotify takes over. Turn it off with the **Background music** button.
+- **Background music:** the Jeopardy theme from Spotify plays from the setup screen on: in the lobby, on the board and during questions. Everything goes quiet when a question needs sound, like the song categories. With Spotify logged in on the screen that plays the sound you get the whole song; without a login Spotify loops a short part of it. If Spotify can't play at all, the game plays its own original tune. Turn it off with the **Background music** button.
 - **Spotify card (host only):** the host's lobby (and **Music & sounds**) has a Spotify card that only the host sees. Players and the TV never see it.
 - **Spotify Premium link (recommended, needs Spotify Premium):** log in once on the host device and the TV board plays the whole theme on repeat through your account, with no login needed on the TV.
   - One-time setup on the host device: go to developer.spotify.com/dashboard, tap **Create app**, paste the **Redirect URI** the card shows (for example `https://<githubusername>.github.io/Christmas_Jeopardy_Showdown/`), check **Web API** and **Web Playback SDK**, save, then copy the app's **Client ID** into the card. Then tap **Log in with Spotify**.
@@ -106,9 +114,9 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 - **Without Premium:** the screen playing sound must be logged into Spotify (open.spotify.com in the same browser), or Spotify only plays a 30-second preview from the middle of the song.
   - Sound on the host's device: tap **Log in on this device**, log in (free accounts work), come back and tap **Check again**. On iPhone and iPad, also turn off Settings › Apps › Safari › Prevent Cross-Site Tracking.
   - Sound on the TV board: on the TV laptop, log in at open.spotify.com in the same browser (the TV board's code screen has a **Log in to Spotify** link), then tap **Check again** on the host.
-  - **Full song only** (on by default) keeps the theme off instead of playing the 30-second preview. Turn it off to allow the preview.
+  - **Full song only** (off by default) skips Spotify's 30-second preview of the theme and plays the game's own tune instead.
   - If a browser blocks the theme from starting, tap anywhere on that screen once. Its volume follows the device's volume; the volume slider sets the timer music. To use a different song, paste its Spotify link into `theme` in the `spotify` section of `questions.js`.
-- **Timer music:** original suspenseful countdown music that plays while the timer is running and speeds up as time runs out. It stops when the timer is paused or ends. Turn it on or off with the **Timer music** button.
+- **Timer music:** original suspenseful countdown music that plays while the timer is running and speeds up as time runs out. It stops when the timer is paused or ends. It's off by default so the Jeopardy theme keeps playing. Turn it on with the **Timer music** button.
 - **Where sound plays:** with no TV board connected, everything plays on the host's device: the theme song, timer music, sound effects, song clips and full songs. Otherwise it all plays on the TV board. If the TV board connects or drops out mid-game (even mid-song), sound switches over right away. The host screen shows where sound is playing (**Sound: TV board** or **Sound: this device**). Song clips pause the music while they play.
 - **Starts right away:** the Jeopardy theme loads in the background while you're on the setup screen (or the TV board's code screen), so it starts the moment you tap **Create game**.
 - **Seamless loop with your own file:** choose an audio file (MP3 or M4A) or a video such as a screen recording under **Music & sounds** on the host (or **Music on this screen** on the TV board). The game plays its sound, trims silence from the start and end, and loops it with no gap at all. The file never leaves that device. It replaces the Spotify theme on that device, and is remembered there next time. **Use the Spotify theme again** switches back.
