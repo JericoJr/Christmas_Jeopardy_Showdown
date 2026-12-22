@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612212230-x6"></script>
-<script src="questions.js?v=202612212230-x6"></script>
+<script src="images.js?v=202612212330-x7"></script>
+<script src="questions.js?v=202612212330-x7"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -388,7 +388,7 @@ function judge(text,clue){
 }
 
 /* ---------- local state ---------- */
-const DEF_SET={allowPass:true,steal:'order',rules:'classic',autoplay:false,level:'all',mode:'turns',answers:'voice',auto:true,timer:30,autoTimer:true,hintHalf:true,wrongLose:false,cap:0,dd:1,playersCreate:true};
+const DEF_SET={allowPass:true,steal:'order',rules:'classic',autoplay:false,level:'all',mode:'turns',answers:'voice',auto:true,timer:30,autoTimer:true,hintHalf:true,wrongLose:false,cap:0,dd:1,playersCreate:true,play:'players'};
 /* ---------- shared question bank: categories and questions added inside the game ----------
    Every item is one small record. Each open copy of the game keeps all of them on its own device and passes them on
    live through free public message relays (MQTT), so whoever opens the game gets the latest ones. The newest edit wins. */
@@ -566,12 +566,12 @@ let custom=store.get('xjs.custom',[]);
 let S=store.get('xjs.host',null);
 let setup=Object.assign({preset:'random',pick:[],skip:[],source:'bank',customId:null,settings:clone(DEF_SET)},store.get('xjs.setup',{}));
 setup.skip=(setup.skip||[]).filter(n=>BANK.some(b=>b.name===n));
-setup.settings=Object.assign(clone(DEF_SET),setup.settings||{});
+setup.settings=Object.assign(clone(DEF_SET),setup.settings||{});setup.settings.cap=0;
 if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612212230-x6';
+const APP_VERSION='202612212330-x7';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -586,7 +586,7 @@ const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement
 function toggleFull(){const d=document,el=d.documentElement;try{if(isFull()){const x=d.exitFullscreen||d.webkitExitFullscreen;x&&x.call(d)}else{const r=el.requestFullscreen||el.webkitRequestFullscreen;const pr=r&&r.call(el);pr&&pr.catch&&pr.catch(()=>{})}}catch{}}
 document.addEventListener('fullscreenchange',()=>render());document.addEventListener('webkitfullscreenchange',()=>render());
 /* remember whether the Spotify dropdown is open, so it stays that way when the screen updates */
-document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='spotcard')spotOpen=t.open;if(t.id==='volcard')volOpen=t.open;if(t.id==='netcard')netOpen=t.open;if(t.id==='tvspot'){D.spotOpen=t.open;saveDisplay()}},true);let view='role',edit=null,editFrom='setup',confirmDel=false,peek=false,showLobby=false,confirmNew=false,confirmRm=null,confirmEnd=false,ended=false;
+document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='spotcard')spotOpen=t.open;if(t.id==='volcard')volOpen=t.open;if(t.id==='netcard')netOpen=t.open;if(t.id==='qrcard')qrOpen=t.open;if(t.id==='tvspot'){D.spotOpen=t.open;saveDisplay()}},true);let view='role',edit=null,editFrom='setup',confirmDel=false,peek=false,showLobby=false,confirmNew=false,confirmRm=null,confirmEnd=false,ended=false;
 let P=Object.assign({pid:uid(),name:'',code:'',step:'code'},store.get('xjs.player',{}));
 let D=Object.assign({code:'',step:'code'},store.get('xjs.display',{}));
 let PS=null,PSkey='',pDraft={wager:'',ans:'',fans:'',team:''},pTimer={end:0,left:0,run:false,len:1},pSent={buzz:-1,ans:-1,wager:-1,fans:-1};
@@ -1098,7 +1098,7 @@ setInterval(()=>{if(view==='host'&&S)broadcast()},4000);
 function connHTML(){
   const lbl={off:'Offline',nolib:'Can’t load the connection library',connecting:'Connecting…',waiting:'Reclaiming game code…',nogame:'Game not found yet',live:'Connected'};
   if(view==='host'&&S){const n=onlinePids().length,tv=[...conns.values()].filter(v=>v.role==='display').length;
-    return `<span class="pill"><span class="dot ${net==='live'?'live':''}"></span>${net==='live'?`${n} player${n===1?'':'s'} online${tv?' · TV board on':''}`:lbl[net]}</span>`}
+    return `<span class="pill"><span class="dot ${net==='live'?'live':''}"></span>${net==='live'?`${byTeams()&&!n?'Ready':`${n} player${n===1?'':'s'} online`}${tv?' · TV board on':''}`:lbl[net]}</span>`}
   if(watching())return `<span class="pill"><span class="dot ${net==='live'?'live':''}"></span>${lbl[net]||''}</span>`;
   return '';
 }
@@ -1115,19 +1115,36 @@ function renameTeam(id,name){const t=S.teams.find(x=>x.id===id);if(!t)return fal
 /* teams without a custom name are called Team 1, Team 2, ... in the order they were made */
 function syncNames(){if(!S)return;S.teams.forEach((t,i)=>{if(t.custom===false)t.name='Team '+(i+1)})}
 const needName=()=>false;
+/* "teams": the host runs teams with no phones needed. "players": people join on phones or are added by name */
+const byTeams=()=>!!S&&S.settings.play==='teams';
+/* names are optional: anyone without one is Player 1, Player 2, ... */
+function autoName(){const used=new Set(Object.values(S.members).map(m=>m.name.toLowerCase()));let n=1;while(used.has('player '+n))n++;return 'Player '+n}
+const smallestTeam=()=>{if(!S.teams.length)return null;const c=S.teams.map((t,i)=>members(i).length),min=Math.min(...c);return S.teams[rnd(c.map((n,i)=>i).filter(i=>c[i]===min))]};
+function setPlay(v){S.settings.play=v;setup.settings.play=v;saveSetup();S.settings.answers=v==='teams'?'voice':setup.settings.answers;lobbyMsg='';
+  if(S.phase==='lobby'){if(v==='teams'){pruneTeams();while(S.teams.length<2)addTeam('',false);S.teams.forEach(t=>{t.auto=false})}else Object.keys(S.members).forEach(p=>{if(pTeam(p)==null)placePlayer(p)})}}
+/* a new player gets their own team, or the smallest team once the host has made groups */
+function placePlayer(pid){if(S.grouped&&S.teams.length){S.members[pid].team=smallestTeam().id;return}if(!soloTeam(pid)&&S.teams.length)S.members[pid].team=smallestTeam().id}
+let lobbyMsg='';
 /* in the lobby, empty teams that players made (or were given) disappear */
 function pruneTeams(all){if(!S||S.phase!=='lobby')return;const used=new Set(Object.values(S.members).map(m=>m.team));const before=S.teams.length;
   S.teams=S.teams.filter(t=>used.has(t.id)||(!all&&!t.auto));if(S.teams.length!==before&&S.turn>=S.teams.length)S.turn=0}
 function soloTeam(pid){const t=addTeam('',true);if(t)S.members[pid].team=t.id;return t}
-const startProblem=()=>'';
-function openTeams(){const cap=S.settings.cap;return S.teams.map((t,i)=>i).filter(i=>!cap||members(i).length<cap)}
+const startProblem=()=>byTeams()&&!S.teams.length?'Add at least one team.':'';
+function openTeams(){return S.teams.map((t,i)=>i)}
 function mixTeams(n){
-  const ps=shuffle(Object.keys(S.members));
-  if(n){while(S.teams.length<n){let k=S.teams.length+1;while(nameTaken('Team '+k))k++;addTeam('Team '+k)}}
-  const k=n?Math.min(n,S.teams.length):S.teams.length;if(!k)return;const off=Math.floor(Math.random()*k);
-  ps.forEach((pid,i)=>{S.members[pid].team=S.teams[(i+off)%k].id});
-  pruneTeams(true);
-}
+  const ps=shuffle(Object.keys(S.members));if(!ps.length)return;
+  if(n){while(S.teams.length<n)if(!addTeam('',false))break;
+    if(S.phase==='lobby')S.teams=S.teams.slice(0,n)}
+  const k=n?Math.min(n,S.teams.length):S.teams.length;if(!k)return;
+  /* random order of teams too, so the extra player lands anywhere */
+  const order=shuffle([...Array(k).keys()]);ps.forEach((pid,i)=>{S.members[pid].team=S.teams[order[i%k]].id});
+  if(S.phase==='lobby')S.teams.forEach(t=>{t.auto=false});S.grouped=true;S.turn=Math.min(S.turn,S.teams.length-1);syncNames();
+  lobbyMsg=`Shuffled ${ps.length} player${ps.length===1?'':'s'} into ${k} team${k===1?'':'s'}.`}
+/* even out the team sizes by moving as few people as possible (picked at random) */
+function balanceTeams(){Object.keys(S.members).forEach(p=>{if(pTeam(p)==null&&S.teams.length)S.members[p].team=smallestTeam().id});
+  let moved=0;for(;;){const c=S.teams.map((t,i)=>members(i)),big=c.reduce((a,m)=>m.length>a.length?m:a,[]),small=Math.min(...c.map(m=>m.length));if(!S.teams.length||big.length-small<2)break;
+    S.members[rnd(big).pid].team=S.teams[c.findIndex(m=>m.length===small)].id;moved++}
+  if(S.phase==='lobby')S.teams.forEach(t=>{t.auto=false});S.grouped=true;lobbyMsg=moved?`Moved ${moved} player${moved===1?'':'s'}. The teams are even now.`:'The teams are already even.'}
 let hadDisplay=false;
 /* sound goes to the TV board when one is connected, otherwise to this device; switch instantly when that changes */
 function audioWhere(){return S&&S.sound===false?'🔇 Sound off':displayOn()?'🔊 Sound: TV board':'🔊 Sound: this device'}
@@ -1149,19 +1166,19 @@ function onMsg(c,m){
     S.spos={pos:+m.pos||0,dur:+m.dur||0,paused:!!m.paused,at:Date.now()};paintSongPos();return}
   if(m.t==='hello'){
     if(m.role==='display'){info.role='display'}
-    else{const pid=short(m.pid,16);if(!pid)return;info.role='player';info.pid=pid;const ex=S.members[pid];S.members[pid]={name:short(m.name,20)||ex?.name||'Player',team:ex?.team&&teamIdx(ex.team)>=0?ex.team:null};if(!S.members[pid].team)soloTeam(pid)}
+    else{const pid=short(m.pid,16);if(!pid)return;info.role='player';info.pid=pid;const ex=S.members[pid];S.members[pid]={name:short(m.name,20)||ex?.name||autoName(),team:ex?.team&&teamIdx(ex.team)>=0?ex.team:null};if(!S.members[pid].team&&!byTeams())placePlayer(pid)}
     sendTo(c);netChanged();return;
   }
   if(info.role!=='player'||!info.pid||!S.members[info.pid])return;
   const pid=info.pid,me=S.members[pid],myT=pTeam(pid);let full=false;
   switch(m.t){
-    case 'name':me.name=short(m.name,20)||me.name;break;
-    case 'join':{const i=teamIdx(m.id);if(i<0)return;const cap=S.settings.cap;if(cap&&members(i).length>=cap&&me.team!==m.id)return;me.team=m.id;break}
+    case 'name':me.name=short(m.name,20)||(/^Player \d+$/.test(me.name)?me.name:autoName());break;
+    case 'join':{const i=teamIdx(m.id);if(i<0)return;me.team=m.id;break}
     case 'random':{const open=openTeams().filter(i=>S.teams[i].id!==me.team);if(!open.length)return;const min=Math.min(...open.map(i=>members(i).length));me.team=S.teams[rnd(open.filter(i=>members(i).length===min))].id;break}
     case 'create':{if(!S.settings.playersCreate||S.phase!=='lobby')return;const t=addTeam(m.name,true);if(t)me.team=t.id;break}
-    case 'solo':{if(S.phase!=='lobby'||(myT!=null&&members(myT).length===1))return;soloTeam(pid);break}
+    case 'solo':{if(S.phase!=='lobby'||byTeams()||(myT!=null&&members(myT).length===1))return;soloTeam(pid);break}
     case 'rename':{if(S.phase!=='lobby'||!me.team)return;renameTeam(me.team,m.name);break}
-    case 'leave':me.team=null;break;
+    case 'leave':if(S.phase==='lobby')delete S.members[pid];else me.team=null;break;
     case 'pick':{if(S.phase!=='board'||myT!==S.turn)return;const c=+m.c,r=+m.r;if(!(c>=0&&c<5&&r>=0&&r<5)||S.used[c][r])return;openTile(c,r);return}
     case 'buzz':{if(S.phase!=='clue'||(S.settings.mode!=='buzz'&&!S.stealOpen)||!S.buzzOpen||m.e!==S.epoch||myT==null||S.tried.includes(myT)||S.answering!=null)return;
       if(!S.inbox.buzz.includes(pid))S.inbox.buzz.push(pid);
@@ -1185,9 +1202,10 @@ function createGame(){
     if(ids.length<5)return;g=buildBoard(ids,setup.settings.level);rememberBoard(g);if(pr&&pr.cats)g.title=pr.name}
   const dds=[];while(dds.length<setup.settings.dd){const c=Math.floor(Math.random()*5),r=1+Math.floor(Math.random()*4);if(!dds.some(d=>d[0]===c&&d[1]===r))dds.push([c,r])}
   const keep=S&&S.phase==='lobby'?S:null;
-  S={code:keep?.code||newCode(),game:g,settings:clone(setup.settings),teams:keep?.teams||[],members:keep?.members||{},phase:'lobby',used:[0,1,2,3,4].map(()=>[0,0,0,0,0]),dds,
+  S={code:keep?.code||newCode(),game:g,settings:clone(setup.settings),teams:keep?.teams||[],members:keep?.members||{},grouped:!!keep?.grouped,phase:'lobby',used:[0,1,2,3,4].map(()=>[0,0,0,0,0]),dds,
      cur:null,turn:0,answering:null,tried:[],revealed:false,hint:false,epoch:1,buzzOpen:false,tmr:{len:setup.settings.timer*1000,left:setup.settings.timer*1000,run:false,end:0},
      scored:{},judged:{},ddWager:'',ddTeam:null,final:{wagers:{},marks:{}},inbox:{buzz:[],ans:{},wag:{},fans:{}},tv:false,sound:S?.sound!==false,music:S?S.music!==false:store.get('xjs.music',true)!==false,tmusic:store.get('xjs.tmusic',false),fullOnly:store.get('xjs.full',false),vol:Object.assign({},VOL_DEF,S?.vol||store.get('xjs.vols',{}))};
+  setPlay(S.settings.play==='teams'?'teams':'players');
   saveHost();return !keep;
 }
 const curClue=()=>S.cur?S.game.cats[S.cur.c].clues[S.cur.r]:null;
@@ -1256,7 +1274,7 @@ function publicState(){
   const st={ph,code:S.code,title:short(g.title,60),cats:g.cats.map(x=>short(x.name,40)),used:S.used,
     teams:S.teams.map((t,i)=>({id:t.id,name:t.name,named:t.custom!==false,need:needName(i),score:t.score,m:members(i).map(m=>({p:m.pid,n:m.name,on:on.has(m.pid)}))})),
     loose:Object.entries(S.members).filter(([,m])=>!m.team||teamIdx(m.team)<0).map(([p,m])=>({p,n:m.name})),
-    first:S.first&&Date.now()-S.first.at<4500?{name:(S.teams[S.first.t]||{}).name||'',left:4500-(Date.now()-S.first.at)}:null,tvSize:S.tvSizeN?hostTvSize():null,tvSizeN:S.tvSizeN||0,allowPass:S.settings.allowPass!==false,stealOpen:!!S.stealOpen,ord:orderState(),vol:Object.assign({},VOL_DEF,S.vol),fullOnly:S.fullOnly!==false,spotCheck:S.spotCheck||0,cap:S.settings.cap,create:S.settings.playersCreate,mode:S.settings.mode,ans:S.settings.answers,turn:S.turn,epoch:S.epoch,open:!!S.buzzOpen,
+    first:S.first&&Date.now()-S.first.at<4500?{name:(S.teams[S.first.t]||{}).name||'',left:4500-(Date.now()-S.first.at)}:null,tvSize:S.tvSizeN?hostTvSize():null,tvSizeN:S.tvSizeN||0,allowPass:S.settings.allowPass!==false,stealOpen:!!S.stealOpen,ord:orderState(),vol:Object.assign({},VOL_DEF,S.vol),fullOnly:S.fullOnly!==false,spotCheck:S.spotCheck||0,cap:0,play:S.settings.play||'players',create:S.settings.playersCreate&&!byTeams(),mode:S.settings.mode,ans:S.settings.answers,turn:S.turn,epoch:S.epoch,open:!!S.buzzOpen,
     tm:{left:tLeft(),run:!!S.tmr.run,len:S.tmr.len},music:!!S.music,tmusic:S.tmusic!==false,snd:S.sound!==false,fx:S.fx||null,clip:S.clip?{n:S.clip.n,act:S.clip.act,at:S.clip.at||0}:null,hi:activeTeam()};
   if(S.cur&&cl){st.clue={cat:g.cats[S.cur.c].name,val:clueValue(),dd:isDD(),wager:isDD()?S.ddWager:'',ddMax:isDD()?ddMax():0,ddTeam:S.ddTeam,ddBy:S.ddBy||'',
     q:ph==='clue'?cl.q:null,h:S.hint&&ph==='clue'?cl.h:null,a:S.revealed?(cl.a||(cl.song?'':null)):null,rev:!!S.revealed,m:ph==='clue'&&cl.m?cl.m:null,img:ph==='clue'&&cl.img?cl.img:null,full:ph==='clue'&&cl.full?cl.full:null,emoji:!!cl.emoji,zoom:ph==='clue'&&cl.img&&!S.revealed&&S.cur.r>=3?S.cur.r:0,ep:S.epoch,
@@ -1291,7 +1309,7 @@ function applyState(st){
   if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k);lastFxP=fn;
     if(newEp)pDraft.ans='';
   }
-  const a=document.activeElement;const keep=a&&['p-ans','p-wager','p-fans','p-name','p-newteam','p-rename'].includes(a.id)&&!newEp?a.id:null;
+  const a=document.activeElement;const keep=a&&['p-ans','p-wager','p-fans','p-name','p-newteam','p-rename','p-myname'].includes(a.id)&&!newEp?a.id:null;
   render();if(keep){const el=$('#'+keep);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}}
 }
 
@@ -1312,7 +1330,7 @@ function render(){
 }
 function refreshParts(){
   if(view!=='host'||!S)return;
-  const map={'#lobbyteams':lobbyTeamsHTML,'#answers':answersHTML,'#buzzq':queueHTML,'#plist':playersHTML,'#fextra':finalExtraHTML,'#scores':()=>scoresInner(true)};
+  const map={'#lobbyteams':lobbyTeamsHTML,'#lobbymix':lobbyMixHTML,'#answers':answersHTML,'#buzzq':queueHTML,'#plist':playersHTML,'#fextra':finalExtraHTML,'#scores':()=>scoresInner(true)};
   Object.entries(map).forEach(([id,fn])=>{const el=$(id);if(el)el.innerHTML=fn()});
 }
 function drawQR(text,size){const el=$('#qr');if(!el)return;el.innerHTML='';if(!window.QRCode){el.textContent='QR code unavailable';return}try{new QRCode(el,{text,width:size,height:size,colorDark:'#0a1f1a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch{el.textContent='QR code unavailable'}}
@@ -1405,9 +1423,9 @@ function setupHTML(){
   ${setup.source==='bank'?bankCardHTML():''}
   <div class="card">
     <h2>2. Teams</h2>
-    <span class="note">Each player starts on their own team when they join. In the lobby they can join someone else’s team, and you can move players or shuffle everyone.</span>
-    <label class="toggle"><input type="checkbox" id="opt-pc" data-opt="playersCreate" ${st.playersCreate?'checked':''}>Players can rename teams and go back to playing solo</label>
-    <div class="opt"><span class="lbl">Spots per team</span>${segHTML('cap',[[0,'No limit'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']])}</div>
+    <div class="opt"><span class="lbl">Play by</span>${segHTML('play',[['teams','Teams (no phones)'],['players','Players']])}
+      <span class="note">${st.play==='teams'?'Just make teams and play. Nobody needs a phone or a name: teams say their answers and you score them. You can switch in the lobby.':'People join on their phones, or you add them yourself. Everyone starts on their own team, and you can shuffle or balance them into teams of any size. Names are optional.'}</span></div>
+    ${st.play==='teams'?'':`<label class="toggle"><input type="checkbox" id="opt-pc" data-opt="playersCreate" ${st.playersCreate?'checked':''}>Players can rename teams and go back to playing solo</label>`}
   </div>
   <div class="card">
     <h2>3. How to play</h2>
@@ -1419,8 +1437,8 @@ function setupHTML(){
     ${st.mode==='turns'?`<div class="opt"><span class="lbl">After a wrong answer (steal)</span>${segHTML('steal',[['order','Next team in order'],['buzz','Any team can buzz to steal']])}
       <span class="note">${st.steal==='buzz'?'After a miss, every team that hasn’t tried can buzz in. The fastest team gets the chance to steal, like the TV show.':'After a miss, the question goes to the next team in turn order.'}</span></div>`:''}
     <label class="toggle"><input type="checkbox" id="opt-pass" data-opt="allowPass" ${st.allowPass!==false?'checked':''}>Teams can pass (no penalty): the question moves on${st.mode==='turns'&&st.steal!=='buzz'?' to the next team':' and the other teams can buzz in'}</label>
-    <div class="opt"><span class="lbl">How players answer</span>${segHTML('answers',[['voice','Say it out loud, host scores'],['typed','Type it on a phone']])}</div>
-    ${st.answers==='typed'?`<label class="toggle"><input type="checkbox" id="opt-auto" data-opt="auto" ${st.auto?'checked':''}>Score typed answers automatically (you can still override)</label>`:''}
+    ${st.play==='teams'?'':`<div class="opt"><span class="lbl">How players answer</span>${segHTML('answers',[['voice','Say it out loud, host scores'],['typed','Type it on a phone']])}</div>`}
+    ${st.play!=='teams'&&st.answers==='typed'?`<label class="toggle"><input type="checkbox" id="opt-auto" data-opt="auto" ${st.auto?'checked':''}>Score typed answers automatically (you can still override)</label>`:''}
     <div class="opt"><span class="lbl">Timer</span>${segHTML('timer',[[15,'15s'],[20,'20s'],[30,'30s'],[45,'45s'],[60,'60s']])}</div>
     <label class="toggle"><input type="checkbox" id="opt-ap" data-opt="autoplay" ${st.autoplay?'checked':''}>Play song clips automatically when a clue opens (off: the host taps Play clip)</label>
     <label class="toggle"><input type="checkbox" id="opt-at" data-opt="autoTimer" ${st.autoTimer?'checked':''}>Start the timer when a clue opens</label>
@@ -1474,7 +1492,7 @@ function activeTeam(){if(!S||S.phase==='lobby')return -1;if((S.phase==='clue'||S
 function scoresInner(host){
   if(!S.teams.length)return '<span class="note">No teams yet.</span>';
   const hi=activeTeam(),ansNow=S.phase==='clue'&&S.answering!=null;return S.teams.map((t,i)=>{const ms=members(i),turn=hi===i;return `<div class="team ${turn?'turn':''}">${turn?`<span class="badge">${ansNow?'Answering':'Their turn'}</span>`:''}<span class="nm">${esc(t.name)}</span><span class="sc ${t.score<0?'neg':''}">${t.score}</span>
-  <span class="mem">${ms.length?esc(ms.map(m=>m.name).join(', ')):'No players yet'}</span>
+  <span class="mem">${ms.length?esc(ms.map(m=>m.name).join(', ')):byTeams()?'':'No players yet'}</span>
   ${host?`<div class="row" style="gap:6px"><button class="btn-sm" data-act="adj" data-i="${i}" data-v="-100" aria-label="Take 100 from ${esc(t.name)}">−100</button><button class="btn-sm" data-act="adj" data-i="${i}" data-v="100" aria-label="Give 100 to ${esc(t.name)}">+100</button>${S.turn!==i?`<button class="btn-sm btn-ghost" data-act="setturn" data-i="${i}">Their turn</button>`:''}</div>`:''}</div>`}).join('');
 }
 /* behind each opened door: a little Christmas drawing */
@@ -1503,32 +1521,39 @@ function playerChip(pid,name){
     <option value="">Move to…</option>${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="-">No team</option><option value="x">Remove player</option></select></span>`;
 }
 function lobbyTeamsHTML(){
-  const cap=S.settings.cap;
-  const loose=Object.entries(S.members).filter(([p])=>pTeam(p)==null);
-  return `${S.teams.length?`<div class="grid2">${S.teams.map((t,i)=>{const ms=members(i);return `<div class="spot ${needName(i)?'mine':''}"><div class="row"><h3 style="flex:1;min-width:0">${esc(t.name)}</h3><button class="btn-sm btn-ghost" data-act="rm-team" data-id="${t.id}" aria-label="Delete ${esc(t.name)}">Delete</button></div>
-    <span class="muted">${ms.length}${cap?` / ${cap}`:''} player${ms.length===1?'':'s'}${needName(i)?' · <span class="no">needs a team name</span>':''}</span>
-    <input id="tn-${t.id}" data-rename="${t.id}" maxlength="24" value="${t.custom===false?'':esc(t.name)}" placeholder="Rename (optional)" aria-label="Team name">
-    <div class="row" style="gap:6px">${ms.length?ms.map(m=>playerChip(m.pid,m.name)).join(''):'<span class="muted">No players yet</span>'}</div>
-    <div class="row" style="gap:6px"><input id="an-${t.id}" maxlength="20" placeholder="Add a player’s name" style="flex:1;min-width:0" aria-label="Add a player to ${esc(t.name)}"><button class="btn-sm" data-act="add-name" data-id="${t.id}">Add</button></div></div>`}).join('')}</div>`
-    :'<span class="note">No teams yet. Players who join on a phone get their own team, or add teams yourself below.</span>'}
+  const tm=byTeams(),loose=Object.entries(S.members).filter(([p])=>pTeam(p)==null);
+  return `${S.teams.length?`<div class="grid2">${S.teams.map((t,i)=>{const ms=members(i);return `<div class="spot"><div class="row"><h3 style="flex:1;min-width:0">${esc(t.name)}</h3><button class="btn-sm btn-ghost" data-act="rm-team" data-id="${t.id}" aria-label="Delete ${esc(t.name)}">Delete</button></div>
+    ${tm&&!ms.length?'':`<span class="muted">${ms.length} player${ms.length===1?'':'s'}</span>`}
+    <input id="tn-${t.id}" data-rename="${t.id}" maxlength="24" value="${t.custom===false?'':esc(t.name)}" placeholder="Team name (optional)" aria-label="Name for ${esc(t.name)}">
+    ${ms.length?`<div class="row" style="gap:6px">${ms.map(m=>playerChip(m.pid,m.name)).join('')}</div>`:''}
+    ${tm?'':`<div class="row" style="gap:6px"><input id="an-${t.id}" maxlength="20" placeholder="Player name (optional)" style="flex:1;min-width:0" aria-label="Name of a player to add to ${esc(t.name)}"><button class="btn-sm" data-act="add-name" data-id="${t.id}">＋ Player</button></div>`}</div>`}).join('')}</div>`
+    :`<span class="note">${tm?'No teams yet. Tap ＋1 team.':'No teams yet. People who join on a phone get their own team, or add teams and players yourself.'}</span>`}
   ${loose.length?`<div class="col"><span class="lbl">Not on a team yet</span><div class="row" style="gap:6px">${loose.map(([p,m])=>playerChip(p,m.name)).join('')}</div></div>`:''}
-  <div id="plist">${playersHTML()}</div>`;
+  ${tm&&!Object.keys(S.members).length?'':`<div id="plist">${playersHTML()}</div>`}`;
 }
-function lobbyHTML(inOverlay){
-  return `<div class="card"><div class="lobby">
+/* the shuffle buttons depend on how many people have joined, so they refresh along with the team list */
+function lobbyMixHTML(){const n=Object.keys(S.members).length;if(!n)return byTeams()?'':'<span class="note">Once there are players, you can shuffle or balance the teams here.</span>';
+  return `<div class="row"><span class="lbl">${n} player${n===1?'':'s'}</span><button class="btn-sm" data-act="balance" ${S.teams.length>1?'':'disabled'}>⚖️ Balance teams</button><button class="btn-sm" data-act="mix" data-n="0" ${S.teams.length>1&&n>1?'':'disabled'}>🔀 Shuffle players</button>
+    <span class="lbl" style="margin-left:6px">Shuffle into</span>${[2,3,4,5,6].map(k=>`<button class="btn-sm" data-act="mix" data-n="${k}" ${n>=k?'':'disabled'} aria-label="Shuffle into ${k} teams">${k} teams</button>`).join('')}</div>
+    <span class="note" role="status">${lobbyMsg?`<b>${esc(lobbyMsg)}</b>`:'Balance moves as few people as possible to make the teams even. Shuffle mixes everyone at random.'}</span>`}
+function joinCardHTML(){return `<div class="card"><div class="lobby">
     <div class="qr" id="qr" aria-label="QR code to join"></div>
     <div class="col"><span class="eyebrow">Game code</span><div class="code">${esc(S.code)}</div>
       <span class="muted">Scan the QR code, or open this site on any phone, tap <b>Join a game</b> and enter the code.</span>
       <div class="row"><input id="joinlink" readonly value="${esc(joinLink(S.code))}" style="flex:1;min-width:0" aria-label="Join link"><button class="btn-sm" data-act="copy">Copy link</button></div>
       <span class="note"><b style="color:var(--text)">TV board:</b> on the laptop connected to the TV, open this site, tap <b>Show the board</b> and enter ${esc(S.code)}.</span></div>
-  </div></div>
-  <div class="card"><div class="row"><h2>Teams</h2><div class="spacer"></div>
-      <button class="btn-sm" data-act="mix" data-n="0" ${S.teams.length>=2?'':'disabled'}>Shuffle players across these teams</button>
-      <button class="btn-sm" data-act="mix" data-n="2">Make 2 random teams</button><button class="btn-sm" data-act="mix" data-n="3">Make 3</button><button class="btn-sm" data-act="mix" data-n="4">Make 4</button></div>
+  </div></div>`}
+let qrOpen=false;
+function lobbyHTML(inOverlay){const tm=byTeams();
+  const mode=inOverlay?'':`<div class="card"><div class="row"><h2>Play by</h2><div class="seg" role="group" aria-label="Play by">${[['teams','Teams (no phones)'],['players','Players']].map(([v,l])=>`<button class="${(tm?'teams':'players')===v?'sel':''}" aria-pressed="${(tm?'teams':'players')===v}" data-act="play" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <span class="note">${tm?'Make your teams and start. You pick the clues and score the answers from here.':'People join on their phones, or you add them below. Names are optional.'}</span></div>`;
+  const teams=`<div class="card"><div class="row"><h2>Teams</h2><div class="spacer"></div><span class="muted">${S.teams.length} team${S.teams.length===1?'':'s'}</span></div>
     <div id="lobbyteams" class="col">${lobbyTeamsHTML()}</div>
-    <div class="row"><input id="newteam" maxlength="24" placeholder="New team name (optional)" style="flex:1;min-width:0" aria-label="New team name"><button class="btn-sm" data-act="add-team">Add team</button></div>
-    <div class="row"><span class="note"><b style="color:var(--text)">No phones?</b> Make the teams yourself, then type each player’s name into their team. You run the whole game and score it from here.</span><div class="spacer"></div><button class="btn-sm" data-act="quick-teams" data-n="2">Add 2 teams</button><button class="btn-sm" data-act="quick-teams" data-n="3">Add 3</button><button class="btn-sm" data-act="quick-teams" data-n="4">Add 4</button></div>
-    <span class="note">Every player starts on their own team (Team 1, Team 2, ...). Teams can be any size, and players can leave their team to join another. Renaming a team is optional.</span></div>
+    <div class="row"><button class="btn-gold" data-act="quick-teams" data-n="1" ${S.teams.length>=16?'disabled':''}>＋1 team</button>${S.teams.length>=16?'<span class="note">16 teams is the most the board can show.</span>':''}</div>
+    <div id="lobbymix" class="col">${lobbyMixHTML()}</div></div>`;
+  const join=tm?`<div class="card"><span class="note"><b style="color:var(--text)">Showing the board on a TV?</b> On the laptop connected to it, open this site, tap <b>Show the board</b> and enter <b style="color:var(--gold)">${esc(S.code)}</b>.</span></div>
+    <details class="card" id="qrcard" ${qrOpen?'open':''}><summary class="eyebrow" style="cursor:pointer">Want phones too? Show the QR code</summary><span class="note">A phone that joins picks one of your teams. One phone per team is enough to pick clues or buzz in.</span>${joinCardHTML()}</details>`:joinCardHTML();
+  return `${mode}${tm?teams+join:join+teams}
   <div class="row">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><button data-act="bk-open">➕ Add questions</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-bad btn-sm" data-act="end-game">End game</button><button class="btn-gold" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>
   ${confirmEnd?endConfirmHTML():''}`;
 }
@@ -1563,7 +1588,7 @@ function hostHTML(){
   <details class="card"><summary class="eyebrow" style="cursor:pointer">Music & sounds</summary>
     <span class="note">${displayOn()?'The TV board is connected, so music and sounds play there.':'No TV board is connected, so music and sounds play on this device.'} Background music plays on every screen, suspenseful timer music plays while the timer runs, and everything goes quiet for questions that need sound. The only sound effects are for correct and wrong answers.</span>
     ${displayOn()?'':musicControlsHTML()}</details>
-  <div class="card" style="gap:6px"><div class="eyebrow">Players</div><div id="plist">${playersHTML()}</div></div>
+  ${byTeams()&&!Object.keys(S.members).length?'':`<div class="card" style="gap:6px"><div class="eyebrow">Players</div><div id="plist">${playersHTML()}</div></div>`}
   ${showLobby?`<div class="overlay" role="dialog" aria-label="Teams and join info"><div class="ov-in">${lobbyHTML(true)}</div></div>`:''}
   ${S.phase==='clue'||S.phase==='dd'?clueOverlay():''}
   ${S.phase.startsWith('final')||S.phase==='over'?finalOverlay():''}`;
@@ -1720,11 +1745,13 @@ function timerP(big){if(!(PS&&PS.tm&&(PS.tm.run||PS.tm.left<PS.tm.len)))return '
 function netNote(){const slow=net==='connecting'&&connectingSince&&Date.now()-connectingSince>12000;
   if(slow)return '<div class="note no">Still connecting… Try switching this phone between Wi-Fi and cellular data. If it keeps happening, check the code with the host.</div>';
   return net==='nogame'?'<div class="note no">No game with that code is running yet. Check the code; this keeps trying.</div>':net==='nolib'?'<div class="note no">Couldn’t load the connection library. Check your internet connection and reload.</div>':''}
+const myName=st=>{for(const t of (st&&st.teams)||[])for(const m of t.m||[])if(m.p===P.pid)return m.n;const l=((st&&st.loose)||[]).find(m=>m.p===P.pid);return l?l.n:P.name||'Player'};
 function playerLobbyHTML(st,mi){
   const my=st.teams[mi],n=my?(my.m||[]).length:0,total=st.teams.reduce((k,t)=>k+(t.m||[]).length,0)+(st.loose||[]).length;
-  return `<div class="row"><div style="min-width:0"><div class="eyebrow">Lobby · game ${esc(P.code)}</div><h2>${esc(P.name)}${my?` <span class="muted" style="font-weight:400">· ${esc(my.name)}</span>`:''}</h2></div><div class="spacer"></div><div id="conn">${connHTML()}</div></div>
+  return `<div class="row"><div style="min-width:0"><div class="eyebrow">Lobby · game ${esc(P.code)}</div><h2>${esc(myName(st))}${my?` <span class="muted" style="font-weight:400">· ${esc(my.name)}</span>`:''}</h2></div><div class="spacer"></div><div id="conn">${connHTML()}</div></div>
   <div class="card">${my?`<span class="big-status">You’re on ${esc(my.name)}</span><div class="status muted">${n===1?'It’s just you for now. Join another team below, or wait for others to join yours.':'Teammates: '+esc(my.m.map(m=>m.n).join(', '))}</div><div class="status muted">Waiting for the host to start the game…</div>`:'<span class="big-status">Pick a team</span>'}
-    ${my&&st.create?`<div class="row"><input id="p-rename" maxlength="24" value="${esc(my.named?my.name:(pDraft.rename||''))}" data-pd="rename" placeholder="Rename your team (optional)" style="flex:1;min-width:0" aria-label="Team name"><button class="btn-sm" data-act="p-rename">Save name</button></div>`:''}
+    <div class="row"><input id="p-myname" maxlength="20" value="${esc(pDraft.myname??P.name)}" data-pd="myname" placeholder="Your name (optional)" style="flex:1;min-width:0" aria-label="Your name"><button class="btn-sm" data-act="p-myname">Save name</button></div>
+    ${my&&st.create?`<div class="row"><input id="p-rename" maxlength="24" value="${esc(my.named?my.name:(pDraft.rename||''))}" data-pd="rename" placeholder="Rename your team (optional)" style="flex:1;min-width:0" aria-label="Team name"><button class="btn-sm" data-act="p-rename">Save team name</button></div>`:''}
     ${my&&n>1&&st.create?'<div class="row" style="justify-content:center"><button class="btn-sm" data-act="p-solo">Leave and play solo</button></div>':''}
   </div>
   <div class="card"><div class="row"><h2>All teams</h2><div class="spacer"></div><span class="muted">${total} player${total===1?'':'s'} in the lobby</span></div>
@@ -1741,9 +1768,9 @@ function playerHTML(){
   if(P.step==='code')return `${header('Join a game')}${endedNote()}
     <div class="card" style="max-width:480px;width:100%;margin:0 auto">
       <label for="p-code">Game code</label><input id="p-code" class="codeinput" maxlength="4" value="${esc(P.code)}" data-p="code" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
-      <label for="p-name">Your name</label><input id="p-name" maxlength="20" value="${esc(P.name)}" data-p="name" autocomplete="nickname">
+      <label for="p-name">Your name (optional)</label><input id="p-name" maxlength="20" value="${esc(P.name)}" data-p="name" autocomplete="nickname" placeholder="Leave empty to join as Player 1, 2, 3…">
       <button class="btn-gold" data-act="p-join">Join</button>
-      <span class="note">The 4-letter code is on the TV or the host’s screen. You’ll start on your own team, and you can join another team in the lobby.</span>
+      <span class="note">The 4-letter code is on the TV or the host’s screen. You can pick or change teams in the lobby.</span>
       <button class="btn-ghost btn-sm" data-act="go-role">Back</button></div>`;
   const st=PS;
   if(!st)return `${header('Game '+P.code)}<div class="card status">${net==='live'?'Joining…':'Connecting to the game…'}${netNote()}</div><button class="btn-ghost btn-sm" data-act="p-leave">Use a different code</button>`;
@@ -1782,7 +1809,7 @@ function playerHTML(){
     else if(st.ph==='final-reveal')main=`<span class="eyebrow">Final round · ${esc(f.cat)}</span><div class="cluebox" style="min-height:120px"><div class="clue" style="font-size:clamp(20px,5.5vw,30px)">${esc(f.q)}</div></div><div class="answer revealed"><span class="eyebrow">Answer</span><span class="a">${esc(f.a)}</span></div>${f.res&&f.res[mi]===1?'<div class="big-status" style="color:var(--good)">Your team got it!</div>':f.res&&f.res[mi]===-1?'<div class="status no">Not this time.</div>':''}`;
     else{const max=st.teams.length?Math.max(...st.teams.map(t=>t.score)):0;const won=myTeam.score===max;main=`<div class="cluebox"><div class="eyebrow" style="text-align:center">Winner</div><div class="banner">${st.teams.filter(t=>t.score===max).map(t=>esc(t.name)).join(' & ')}</div>${won?'<div class="status">That’s your team. Well played!</div>':''}</div>`}
   }
-  return `<div class="row"><div style="min-width:0"><div class="eyebrow">${esc(st.title)} · ${esc(P.code)}</div><h2>${esc(P.name)} <span class="muted" style="font-weight:400">· ${esc(myTeam.name)}</span></h2></div><div class="spacer"></div>${canFull()?`<button class="btn-sm btn-ghost" data-act="fs" aria-label="Full screen">${isFull()?'Exit full screen':'⛶'}</button>`:''}<div id="conn">${connHTML()}</div></div>
+  return `<div class="row"><div style="min-width:0"><div class="eyebrow">${esc(st.title)} · ${esc(P.code)}</div><h2>${esc(myName(st))} <span class="muted" style="font-weight:400">· ${esc(myTeam.name)}</span></h2></div><div class="spacer"></div>${canFull()?`<button class="btn-sm btn-ghost" data-act="fs" aria-label="Full screen">${isFull()?'Exit full screen':'⛶'}</button>`:''}<div id="conn">${connHTML()}</div></div>
   ${main}
   <div class="scores">${st.teams.map((t,i)=>`<div class="team ${st.hi===i?'turn':''}">${st.hi===i?`<span class="badge">${st.ph==='clue'&&st.clue&&st.clue.who===i?'Answering':'Picking'}</span>`:''}<span class="nm">${esc(t.name)}${i===mi?' <span class="muted">(you)</span>':''}</span><span class="sc ${t.score<0?'neg':''}">${t.score}</span><span class="mem">${esc((t.m||[]).map(m=>m.n).join(', '))}</span></div>`).join('')}</div>
   <div><button class="btn-ghost btn-sm" data-act="p-leave">Leave game</button></div>`;
@@ -1810,9 +1837,12 @@ function displayHTML(){
   if(!st)return `${bar}<div class="tvbox"><div class="big-status">${net==='live'?'Loading…':'Connecting to the host…'}</div>${netNote()}</div>`;
   const scores=`<div class="scores">${st.teams.map((t,i)=>`<div class="team ${st.hi===i?'turn':''}">${st.hi===i?`<span class="badge">${st.ph==='clue'&&st.clue&&st.clue.who===i?'Answering':st.ph==='board'?'Picking':'Their turn'}</span>`:''}<span class="nm">${esc(t.name)}</span><span class="sc ${t.score<0?'neg':''}">${t.score}</span><span class="mem">${esc((t.m||[]).map(m=>m.n).join(', '))}</span></div>`).join('')}</div>`;
   let main='';
+  if(st.ph==='lobby'&&st.play==='teams')return `${bar}<div class="col" style="gap:20px;padding-top:2vh"><h1 class="big-status" style="font-weight:400">${st.teams.length?'Tonight’s teams':'Teams are on the way'}</h1>
+      <div class="grid2">${st.teams.map(t=>`<div class="spot" style="padding:24px;text-align:center"><h3 style="font-size:clamp(28px,4vw,56px)">${esc(t.name)}</h3>${(t.m||[]).length?`<span style="font-size:18px">${esc(t.m.map(m=>m.n).join(', '))}</span>`:''}</div>`).join('')}</div>
+      <div class="status muted" style="font-size:20px">Waiting for the host to start the game…</div></div>`;
   if(st.ph==='lobby')return `${bar}<div class="card"><div class="lobby"><div class="qr" id="qr" aria-label="QR code to join"></div>
       <div class="col"><span class="eyebrow">Scan to join, or enter this code</span><div class="tvcode">${esc(st.code)}</div><span class="muted" style="font-size:18px">Open the game on your phone, tap <b>Join a game</b>, then pick or create a team.</span></div></div></div>
-      ${st.teams.length?`<div class="grid2">${st.teams.map(t=>`<div class="spot"><h3>${esc(t.name)}</h3><span class="muted">${(t.m||[]).length}${st.cap?` / ${st.cap}`:''} players</span><span style="font-size:18px">${(t.m||[]).length?esc(t.m.map(m=>m.n).join(', ')):'<span class="muted">Waiting for players…</span>'}</span></div>`).join('')}</div>`:'<div class="status muted" style="font-size:20px">Teams will appear here as they’re created.</div>'}
+      ${st.teams.length?`<div class="grid2">${st.teams.map(t=>`<div class="spot"><h3>${esc(t.name)}</h3><span class="muted">${(t.m||[]).length} player${(t.m||[]).length===1?'':'s'}</span><span style="font-size:18px">${(t.m||[]).length?esc(t.m.map(m=>m.n).join(', ')):'<span class="muted">Waiting for players…</span>'}</span></div>`).join('')}</div>`:'<div class="status muted" style="font-size:20px">Teams will appear here as they’re created.</div>'}
       ${(st.loose||[]).length?`<div class="status muted">Still choosing: ${esc(st.loose.map(m=>m.n).join(', '))}</div>`:''}`;
   if(st.ph==='board')main=`${firstHTML(st.first&&st.first.name)}${orderHTML(st.ord)}${boardHTML(st.cats,st.used,false)}`;
   else if(st.ph==='dd'){const c=st.clue||{},tm=st.teams[c.ddTeam];main=`${orderHTML(st.ord)}<div class="tvbox"><div class="eyebrow" style="text-align:center">${esc(c.cat)}</div><div class="dd">Daily Double!</div>
@@ -1889,13 +1919,14 @@ document.addEventListener('click',e=>{
     case 'show-lobby':showLobby=true;render();break;
     case 'hide-lobby':showLobby=false;render();break;
     case 'copy':{const inp=$('#joinlink');try{navigator.clipboard.writeText(joinLink(S.code)).then(()=>{b.textContent='Copied'},()=>{inp.select()})}catch{inp&&inp.select()}break}
-    case 'add-name':{const id=b.dataset.id,inp=$('#an-'+id),name=short(inp?inp.value:'',20);if(!name||teamIdx(id)<0){inp&&inp.focus();return}
+    case 'add-name':{const id=b.dataset.id,inp=$('#an-'+id),name=short(inp?inp.value:'',20)||autoName();if(teamIdx(id)<0)return;lobbyMsg='';
       S.members['h-'+uid()]={name,team:id,local:true};if(inp)inp.value='';commit();setTimeout(()=>{const x=$('#an-'+id);x&&x.focus()},30);break}
     case 'quick-teams':{const n=+b.dataset.n;for(let k=0;k<n;k++)addTeam('',false);commit();break}
-    case 'add-team':{const inp=$('#newteam');const t=addTeam(inp?inp.value:'');if(!t){inp&&inp.focus();return}if(inp)inp.value='';commit();break}
     case 'rm-team':{const id=b.dataset.id;if(S.phase!=='lobby'&&S.teams.find(t=>t.id===id)?.score){if(confirmRm!==id){confirmRm=id;b.textContent='Tap again to delete';return}}
-      confirmRm=null;const k=teamIdx(id);if(k<0)return;Object.values(S.members).forEach(m=>{if(m.team===id)m.team=null});S.teams.splice(k,1);if(S.turn>=S.teams.length)S.turn=0;commit();break}
+      confirmRm=null;const k=teamIdx(id);if(k<0)return;const gone=Object.keys(S.members).filter(p=>S.members[p].team===id);S.teams.splice(k,1);gone.forEach(p=>{S.members[p].team=S.teams.length?smallestTeam().id:null});lobbyMsg='';if(S.turn>=S.teams.length)S.turn=0;commit();break}
     case 'mix':mixTeams(+b.dataset.n);commit();break;
+    case 'balance':balanceTeams();commit();break;
+    case 'play':setPlay(b.dataset.v);commit();break;
     case 'setturn':S.turn=i;commit();break;
     case 'ed-new':edit={id:'c'+Date.now(),title:'Christmas Jeopardy Showdown',cats:[0,1,2,3,4].map(n=>({name:'Category '+(n+1),clues:VALUES.map(()=>({q:'',a:'',h:'',alt:''}))})),final:{cat:'',q:'',a:'',h:'',alt:''}};editFrom='setup';confirmDel=false;view='editor';render();window.scrollTo(0,0);break;
     case 'ed-custom':{const c=custom.find(x=>x.id===setup.customId);if(!c)return;edit=clone(c);editFrom='setup';confirmDel=false;view='editor';render();window.scrollTo(0,0);break}
@@ -1980,7 +2011,7 @@ document.addEventListener('click',e=>{
     case 'over':S.phase='over';commit();break;
     case 'final-back':S.phase='final-reveal';commit();break;
     /* player */
-    case 'p-join':{const c=String(P.code||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){$('#p-code')?.focus();return}if(!short(P.name,20)){$('#p-name')?.focus();return}
+    case 'p-join':{const c=String(P.code||'').toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){$('#p-code')?.focus();return}
       P.code=c;P.name=short(P.name,20);P.step='in';ended=false;savePlayer();PS=null;PSkey='';clientOpen(c,'player');render();break}
     case 'p-leave':send({t:'leave'});P.step='code';savePlayer();netClose();PS=null;PSkey='';render();break;
     case 'p-pick':if(!PS||PS.ph!=='board')return;send({t:'pick',c:+b.dataset.c,r:+b.dataset.r});break;
@@ -1988,6 +2019,7 @@ document.addEventListener('click',e=>{
     case 'p-random':send({t:'random'});break;
     case 'p-create':{send({t:'create',name:short(pDraft.team,24)});pDraft.team='';break}
     case 'p-solo':send({t:'solo'});break;
+    case 'p-myname':{const n=short(pDraft.myname??P.name,20);P.name=n;savePlayer();send({t:'name',name:n});b.textContent='Saved ✓';break}
     case 'p-rename':send({t:'rename',name:short(pDraft.rename,24)});break;
     case 'p-buzz':if(!PS)return;pSent.buzz=PS.epoch;send({t:'buzz',e:PS.epoch});try{navigator.vibrate&&navigator.vibrate(60)}catch{}render();break;
     case 'p-ans':if(!PS||!short(pDraft.ans,80))return;pSent.ans=PS.epoch;send({t:'ans',e:PS.epoch,text:pDraft.ans});render();break;
@@ -2035,7 +2067,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   const id=e.target.id;if(e.key!=='Enter')return;
-  const map={'gh-key':'gh-save','bk-name':'bk-new','bk-a':'bk-save','bk-h':'bk-save','bk-x':'bk-save','p-code':'p-join','p-name':'p-join','d-code':'d-code','newteam':'add-team','p-newteam':'p-create'};
+  const map={'gh-key':'gh-save','bk-name':'bk-new','bk-a':'bk-save','bk-h':'bk-save','bk-x':'bk-save','p-code':'p-join','p-name':'p-join','p-myname':'p-myname','p-rename':'p-rename','d-code':'d-code','p-newteam':'p-create'};
   if(map[id]){e.preventDefault();$(`[data-act="${map[id]}"]`)?.click()}
   else if(id&&id.startsWith('an-')){e.preventDefault();$(`[data-act="add-name"][data-id="${id.slice(3)}"]`)?.click()}
 });

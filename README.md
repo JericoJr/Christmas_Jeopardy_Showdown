@@ -12,7 +12,7 @@ A free Christmas party quiz game for everyone. The host runs it from a tablet or
 
 1. **Host:** open the site, tap **Host a game**, choose your rules, then tap **Create game**.
 2. **TV board:** on the laptop connected to the TV, open the site, tap **Show the board** and enter the 4-letter code.
-3. **Players:** scan the QR code with any phone and enter a name.
+3. **Players:** scan the QR code with any phone. A name is optional. Playing without phones? Choose **Teams (no phones)** instead.
 4. The host taps **Start the game**, and **End game** when you're done.
 
 **Difficulty:** every category goes from **100** (easiest) to **500** (hardest).
@@ -63,12 +63,18 @@ Open `questions.js` on GitHub, click the ✏️ pencil, make your changes and cl
 
 ### Teams
 
-- **No phones needed:** the host can run the whole game alone. In the lobby, tap **Add 2 teams**, **Add 3** or **Add 4** (or type a team name and tap **Add team**), then type each player's name into their team's **Add a player's name** box. Rename teams in their name box. Start the game, pick clues and score everything from the host screen; the TV board shows the teams and names. Phones can still join the same game at any time.
+Choose **Play by** on the setup screen or in the lobby. You can switch any time before the game starts.
 
-- Every player starts on their own team, named Team 1, Team 2, Team 3 in the order they join.
-- In the lobby, players can leave their team to join another one, or go back to playing solo. Teams can be any size, and sizes can differ.
-- Renaming a team is optional. Any player on the team, or the host, can do it.
-- The host can also add or delete teams, move or remove players, and shuffle everyone into random teams.
+- **Teams (no phones):** you get two teams to start. Tap **＋1 team** for more, and name them if you like. Nobody needs a phone or a name: teams say their answers and the host picks clues and scores. A phone can still join and pick one of the teams.
+- **Players:** people join on their phones, or the host adds them with **＋ Player**. Everyone who joins starts on their own team and can move to another one. Names are optional; anyone without one is Player 1, Player 2 and so on.
+
+Teams can have any number of players. When there are players, the lobby has:
+
+- **⚖️ Balance teams:** moves as few people as possible so team sizes are even (at most one apart).
+- **🔀 Shuffle players:** mixes everyone at random across the teams you have.
+- **Shuffle into 2–6 teams:** makes that many teams and splits everyone at random. Anyone who joins later goes to the smallest team.
+
+The board can show up to 16 teams.
 
 ### Turn order
 
