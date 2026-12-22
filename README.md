@@ -38,12 +38,13 @@ Added questions are kept in **`added.json`** in this repo, and everyone who open
 
 ## Categories
 
-- **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol
+- **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol, Christmas Scramble
 - **Songs:** Name That Carol, Christmas Hits
-- **Filipino:** Pinoy Food, Proud to Be Pinoy, Tagalog 101
-- **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Technology, Emoji Movies
+- **Faith:** What's That Verse? (King James wording), Finish the Verse, Bible or Not?, Who Said It?, Emoji Bible
+- **Filipino:** Pinoy Food, Proud to Be Pinoy, Tagalog 101, Pinoy Pop Culture, Pinoy Street Food, Filipino Icons
+- **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Technology, Emoji Movies, Real or Fake?, Name That Slogan, Disney, Superheroes, Gen Z, Millennials, Boomers, Which Came First?
 
-A random board has one song category, one Christmas, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
+A random board has one song category, one Christmas or Faith category, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
 
 The game remembers which questions this device has used and saves them for last, so a second game on the same night is different.
 

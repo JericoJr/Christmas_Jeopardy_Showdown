@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612212200-y8"></script>
-<script src="questions.js?v=202612212200-y8"></script>
+<script src="images.js?v=202612212230-y9"></script>
+<script src="questions.js?v=202612212230-y9"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -354,26 +354,26 @@ const LEVEL_NAMES={all:'100 easiest → 500 hardest',inter:'100 easiest → 500 
 function exactRows(b,lv){const used=new Set();let n=0;lv.forEach(d=>{const k=b.q.findIndex((q,i)=>!used.has(i)&&q[0]===d);if(k>=0){used.add(k);n++}});return n}
 function inMix(){const skip=new Set(setup.skip||[]);return BANK.filter(b=>!skip.has(b.name))}
 const SONGY=b=>b.clipByRow||b.q.some(q=>q[5]);
-/* five columns: a category added in the game (if there is one), a song category, then Christmas, Filipino and general ones.
+/* five columns: a category added in the game (if there is one), a song category, then Christmas or Faith, Filipino and general ones.
    Categories from the last board are skipped when there are others to use. */
 function randomCats(mode){const lv=LEVELS[mode]||LEVELS.all,last=new Set(store.get('xjs.lastcats',[]));
   let pool=inMix();for(const need of [5,4,3]){const ok=pool.filter(b=>exactRows(b,lv)>=need);if(ok.length>=5){pool=ok;break}}
   const picks=[];
   const take=gs=>{let c=pool.filter(b=>!picks.includes(b)&&(!gs||gs.includes(b.group)));if(!c.length)return false;const fresh=c.filter(b=>!last.has(b.name));picks.push(rnd(fresh.length?fresh:c));return true};
-  const plan=[...(pool.some(b=>b.group==='Added by us')?[['Added by us']]:[]),['Songs'],['Christmas'],['Filipino'],['General'],['General']];
-  plan.forEach(g=>{if(picks.length<5)take(g)});while(picks.length<5&&(take(['General','Christmas','Filipino'])||take(null)));
+  const plan=[...(pool.some(b=>b.group==='Added by us')?[['Added by us']]:[]),['Songs'],Math.random()<.5?['Christmas']:['Faith'],['Filipino'],['General'],['General']];
+  plan.forEach(g=>{if(picks.length<5)take(g)});while(picks.length<5&&(take(['General','Christmas','Filipino','Faith'])||take(null)));
   return shuffle(picks.map(b=>b.id)).slice(0,5)}
 /* remember which questions this device already used, so the next game on the same night is different */
 const seenKey=q=>norm(q[1]).slice(0,60)+'|'+norm(q[2]);
 let SEEN=null;const seen=()=>SEEN||(SEEN=new Set(store.get('xjs.seen',[])));
-function rememberBoard(g){const all=[...seen()];g.cats.forEach(c=>c.clues.forEach(q=>{const k=seenKey([0,q.q,q.a]);if(!seen().has(k))all.push(k)}));SEEN=new Set(all.slice(-220));store.set('xjs.seen',[...SEEN]);store.set('xjs.lastcats',g.cats.map(c=>c.name))}
+function rememberBoard(g){const all=[...seen()];g.cats.forEach(c=>c.clues.forEach(q=>{const k=seenKey([0,q.q,q.a]);if(!seen().has(k))all.push(k)}));SEEN=new Set(all.slice(-500));store.set('xjs.seen',[...SEEN]);store.set('xjs.lastcats',g.cats.map(c=>c.name))}
 const fresh1=pool=>{const f=pool.filter(q=>!seen().has(seenKey(q)));return f.length?f:pool};
 function buildBoard(catIds,mode){const lv=LEVELS[mode]||LEVELS.all;
   return{title:'Christmas Jeopardy Showdown',levels:lv,cats:catIds.map(id=>{const b=BANK.find(x=>x.id===id);return{name:b.name,bank:id,clues:pickClues(b,lv)}}),
     final:(f=>({cat:f[0],q:f[1],a:f[2],h:f[3],alt:f[4]}))(rnd(FINALS))};
 }
-function pickClues(b,lv){if(b.clipByRow)return pickClues({q:b.q},lv).map((c,r)=>{c.m=Object.assign({},c.m,{length:CLIP_SECONDS[r]});c.song=true;return c});const used=new Set(),seenAns=new Set();return (lv||LEVELS.all).map(d=>{let best=null;
-  for(let dist=0;dist<7&&!best;dist++){for(const lvl of (d>=4?[d+dist,d-dist]:[d-dist,d+dist])){const pool=b.q.filter((q,k)=>!used.has(k)&&q[0]===lvl&&!seenAns.has(norm(q[2])));if(pool.length){best=rnd(fresh1(pool));break}}}
+function pickClues(b,lv){if(b.clipByRow)return pickClues({q:b.q},lv).map((c,r)=>{c.m=Object.assign({},c.m,{length:CLIP_SECONDS[r]});c.song=true;return c});const used=new Set(),yesNo=q=>q[6]&&q[6].exact,seenAns=new Set();return (lv||LEVELS.all).map(d=>{let best=null;
+  for(let dist=0;dist<7&&!best;dist++){for(const lvl of (d>=4?[d+dist,d-dist]:[d-dist,d+dist])){const pool=b.q.filter((q,k)=>!used.has(k)&&q[0]===lvl&&(yesNo(q)||!seenAns.has(norm(q[2]))));if(pool.length){best=rnd(fresh1(pool));break}}}
   if(!best)best=rnd(b.q.filter((q,k)=>!used.has(k)&&!seenAns.has(norm(q[2]))))||rnd(b.q.filter((q,k)=>!used.has(k)))||rnd(b.q);used.add(b.q.indexOf(best));seenAns.add(norm(best[2]));return mkClue(best)})}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\([^)]*\)/g,' ').replace(/&/g,' and ').replace(/[^a-z0-9 ]+/g,' ')
   .replace(/^\s*(what|who|where|when)\s+(is|are|was|were)\s+/,'').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -571,7 +571,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612212200-y8';
+const APP_VERSION='202612212230-y9';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1397,7 +1397,7 @@ function roleHTML(){
   <div class="card note" style="gap:6px"><b style="color:var(--text)">How it works</b>Host on a tablet, open “Show the board” on the laptop connected to the TV, and players scan the QR code with any phone. No accounts or apps needed. Keep the host’s screen open during the game; it runs the game for everyone.</div>`;
 }
 function segHTML(key,opts){return `<div class="seg" role="group">${opts.map(([v,l])=>`<button class="${setup.settings[key]===v?'sel':''}" data-act="set" data-k="${key}" data-v="${esc(JSON.stringify(v))}">${esc(l)}</button>`).join('')}</div>`}
-function grouped(btn){return ['Added by us','Christmas','Songs','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i).map(g=>{const l=BANK.filter(b=>b.group===g);return l.length?`<div class="opt"><span class="lbl">${esc(g)}</span><div class="catpick">${l.map(btn).join('')}</div></div>`:''}).join('')}
+function grouped(btn){return ['Added by us','Christmas','Songs','Faith','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i).map(g=>{const l=BANK.filter(b=>b.group===g);return l.length?`<div class="opt"><span class="lbl">${esc(g)}</span><div class="catpick">${l.map(btn).join('')}</div></div>`:''}).join('')}
 function setupHTML(){
   const st=setup.settings;
   return `${header('Create a game')}<div class="row"><div class="spacer"></div>${musicBtn()}</div>
@@ -1408,7 +1408,7 @@ function setupHTML(){
       <span class="note">Every new game pulls fresh random questions from a bank of ${BANK.reduce((s,b)=>s+b.q.length,0)} questions, each with a hint.</span>
       <div class="chips">${PRESETS.map(p=>`<button class="chip ${setup.preset===p.id?'sel':''}" data-act="preset" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>
       ${setup.preset==='pick'?`<span class="lbl">Pick 5 categories (${setup.pick.length}/5)</span>${grouped(b=>`<button class="${setup.pick.includes(b.id)?'sel':''}" data-act="pickcat" data-v="${b.id}">${esc(b.name)}</button>`)}`:
-`<span class="note">Every random board mixes a song category, Christmas, Filipino and general trivia, plus one of the categories you’ve added. Questions you’ve already played are saved for last.</span>
+`<span class="note">Every random board mixes a song category, Christmas or Bible, Filipino and general trivia, plus one of the categories you’ve added. Questions you’ve already played are saved for last.</span>
       <details class="card catfilter" ${(setup.skip||[]).length?'open':''}><summary class="eyebrow" style="cursor:pointer">Categories in the mix: ${mixN()} of ${BANK.length}${(setup.skip||[]).length?` · ${setup.skip.length} left out`:' · all included'}</summary>
         <span class="note">Everything is included by default. Tap a category to leave it out of the random draw; tap again to bring it back.${mixN()<5?' <b class="no">Keep at least 5 in the mix.</b>':''}</span>
         ${grouped(b=>{const off=(setup.skip||[]).includes(b.name);return `<button class="${off?'off':'sel'}" data-act="skipcat" data-v="${esc(b.name)}" aria-pressed="${!off}">${off?'✕ ':'✓ '}${esc(b.name)}</button>`})}
