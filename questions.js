@@ -27,26 +27,6 @@
 */
 window.QUESTION_BANK = {
 
-  /* ---------------------------------------------------------------------------
-     THE BIRTHDAY CATEGORY
-     The easy way: open the game, tap Host a game, then "Birthday category".
-     Questions you type there stay private on your device.
-
-     Or add them here (this file is public if the repo is public, so the birthday
-     person could read it). Take out the // at the start of a line to use it.
-     --------------------------------------------------------------------------- */
-  birthday: {
-    name: "",
-    title: "",
-    questions: [
-      // { level: 1, question: "Their favorite color.", answer: "Blue", hint: "", accept: [] },
-      // { level: 2, question: "", answer: "", hint: "", accept: [] },
-      // { level: 3, question: "", answer: "", hint: "", accept: [] },
-      // { level: 4, question: "", answer: "", hint: "", accept: [] },
-      // { level: 5, question: "", answer: "", hint: "", accept: [] },
-    ]
-  },
-
   categories: [
     {
       name: "Around the Globe", group: "General",

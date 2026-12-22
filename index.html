@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="images.js?v=202612211500-x1"></script>
-<script src="questions.js?v=202612211500-x1"></script>
+<script src="images.js?v=202612212100-x2"></script>
+<script src="questions.js?v=202612212100-x2"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -102,14 +102,13 @@ label,.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:va
 .board::after,.lights::after{background-image:radial-gradient(circle at 42px 6px,#ff5a63 0 4.5px,rgba(255,90,99,.28) 5px 6.5px,transparent 7px),radial-gradient(circle at 98px 6px,#8fd3f4 0 4.5px,rgba(143,211,244,.28) 5px 6.5px,transparent 7px);animation:twinkle 2.4s ease-in-out -1.2s infinite}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.bdaycard{border-color:var(--gold)}
+.bankcard{border-color:var(--gold)}
+.bkrow{display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}.bkrow .bdval{width:52px;flex:none}
+.bkitem{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;overflow-wrap:anywhere}.bkitem .btn-sm{flex:none}
+@media (max-width:600px){.bkrow .bkitem{flex-direction:column;align-items:flex-start}}
+.bkcats{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .bdval{font-family:var(--f-display);font-size:30px;color:var(--gold);line-height:1}
-.bdq{display:flex;flex-direction:column;gap:8px;align-items:stretch}.bdq+.bdq{border-top:1px solid var(--line);padding-top:12px}.bdq>button{align-self:flex-start}
 .bdq2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
-.fx-bday{background:radial-gradient(circle,rgba(168,31,45,.82),rgba(6,21,18,.94));animation-duration:7s!important;overflow:hidden}
-.fx-bday span{color:var(--gold-ink);background:var(--gold);text-align:center;text-shadow:none!important;font-size:clamp(34px,8vw,110px)!important;line-height:1.1;max-width:92vw;overflow-wrap:anywhere;animation:fxpop .5s ease;position:relative;z-index:1}
-.fx-bday i{position:absolute;top:-4vh;width:12px;height:18px;border-radius:2px;animation:drop 3s linear infinite}
-@keyframes drop{to{transform:translateY(112vh) rotate(720deg)}}
 .turnbar{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .turnbar b{font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--gold);letter-spacing:.02em}
 /* overlay */
@@ -144,7 +143,6 @@ label,.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:va
 /* phones (host on an iPhone): whole words in category names, a smaller picture, and score buttons pinned to the bottom */
 .quickbar{display:none}
 @media (max-width:600px){
-  .ov-in .bdq2{grid-template-columns:1fr}
   .cat{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto;font-size:10px;letter-spacing:0;padding:3px;min-height:56px}
   .board{gap:4px;padding:22px 4px 4px}
   .ov-in .artbox{max-width:min(100%,46vh)}
@@ -356,16 +354,15 @@ const LEVEL_NAMES={all:'100 easiest → 500 hardest',inter:'100 easiest → 500 
 function exactRows(b,lv){const used=new Set();let n=0;lv.forEach(d=>{const k=b.q.findIndex((q,i)=>!used.has(i)&&q[0]===d);if(k>=0){used.add(k);n++}});return n}
 function inMix(){const skip=new Set(setup.skip||[]);return BANK.filter(b=>!skip.has(b.name))}
 const SONGY=b=>b.clipByRow||b.q.some(q=>q[5]);
-/* five columns: the birthday category (if it's on), a song category, then Christmas, Filipino and general ones.
+/* five columns: a category added in the game (if there is one), a song category, then Christmas, Filipino and general ones.
    Categories from the last board are skipped when there are others to use. */
 function randomCats(mode){const lv=LEVELS[mode]||LEVELS.all,last=new Set(store.get('xjs.lastcats',[]));
-  let pool=inMix().filter(b=>b.group!=='Birthday');for(const need of [5,4,3]){const ok=pool.filter(b=>exactRows(b,lv)>=need);if(ok.length>=5){pool=ok;break}}
-  const picks=[],bd=bdayReady()&&BDAY.on?BANK.find(b=>b.id==='birthday'):null;
+  let pool=inMix();for(const need of [5,4,3]){const ok=pool.filter(b=>exactRows(b,lv)>=need);if(ok.length>=5){pool=ok;break}}
+  const picks=[];
   const take=gs=>{let c=pool.filter(b=>!picks.includes(b)&&(!gs||gs.includes(b.group)));if(!c.length)return false;const fresh=c.filter(b=>!last.has(b.name));picks.push(rnd(fresh.length?fresh:c));return true};
-  const plan=bd?[['Songs'],['Filipino'],['General'],Math.random()<.5?['Christmas']:['General']]:[['Songs'],['Christmas'],['Filipino'],['General'],['General']];
-  const size=bd?4:5;plan.forEach(g=>{if(picks.length<size)take(g)});while(picks.length<size&&(take(['General','Christmas','Filipino'])||take(null)));
-  const ids=shuffle(picks.map(b=>b.id));if(bd)ids.splice(2,0,bd.id);
-  return ids.slice(0,5)}
+  const plan=[...(pool.some(b=>b.group==='Added by us')?[['Added by us']]:[]),['Songs'],['Christmas'],['Filipino'],['General'],['General']];
+  plan.forEach(g=>{if(picks.length<5)take(g)});while(picks.length<5&&(take(['General','Christmas','Filipino'])||take(null)));
+  return shuffle(picks.map(b=>b.id)).slice(0,5)}
 /* remember which questions this device already used, so the next game on the same night is different */
 const seenKey=q=>norm(q[1]).slice(0,60)+'|'+norm(q[2]);
 let SEEN=null;const seen=()=>SEEN||(SEEN=new Set(store.get('xjs.seen',[])));
@@ -392,50 +389,121 @@ function judge(text,clue){
 
 /* ---------- local state ---------- */
 const DEF_SET={allowPass:true,steal:'order',rules:'classic',autoplay:false,level:'all',mode:'turns',answers:'voice',auto:true,timer:30,autoTimer:true,hintHalf:true,wrongLose:false,cap:0,dd:1,playersCreate:true};
-/* ---------- birthday category: written on the setup screen, saved on this device only ---------- */
-const bdayQ=q=>({level:Math.min(5,Math.max(1,parseInt(q&&q.level,10)||1)),q:String(q&&(q.q??q.question)||'').slice(0,400),a:String(q&&(q.a??q.answer)||'').slice(0,120),h:String(q&&(q.h??q.hint)||'').slice(0,200),alt:acc(q&&(q.alt??q.accept))});
-const bdayClean=o=>{o=o&&typeof o==='object'?o:{};return{on:o.on!==false,name:String(o.name||'').slice(0,30),title:String(o.title||'').slice(0,40),qs:(Array.isArray(o.qs)?o.qs:Array.isArray(o.questions)?o.questions:[]).slice(0,100).map(bdayQ)}};
-let BDAY=bdayClean(store.get('xjs.bday',null)||QB.birthday);
-const bdayTitle=()=>BDAY.title.trim()||(BDAY.name.trim()?`All About ${BDAY.name.trim()}`:'The Birthday Star');
-const bdayFull=()=>BDAY.qs.filter(q=>q.q.trim()&&q.a.trim());
-const bdayRows=()=>[1,2,3,4,5].filter(l=>bdayFull().some(q=>q.level===l)).length;
-const bdayReady=()=>bdayRows()===5;
-function buildBday(){const k=BANK.findIndex(b=>b.id==='birthday');if(k>=0)BANK.splice(k,1);if(!bdayReady())return;
-  BANK.unshift({id:'birthday',name:bdayTitle(),group:'Birthday',q:bdayFull().map(q=>[q.level,q.q.trim(),q.a.trim(),q.h.trim(),q.alt,null,null])})}
-buildBday();
-function saveBday(){store.set('xjs.bday',BDAY);buildBday()}
-let bdayMsg='',bdayPaste=false;
-function bdayCardHTML(){const n=bdayRows(),ok=n===5;return `<div class="card bdaycard"><div class="row"><h2>🎂 Birthday category</h2><div class="spacer"></div><button class="${ok?'':'btn-gold'}" data-act="bday-open">${bdayFull().length?'Edit questions':'Add questions'}</button></div>
-  ${ok?`<label class="toggle"><input type="checkbox" data-bdayon ${BDAY.on?'checked':''}>Put “${esc(bdayTitle())}” on every random board</label>`
-    :`<span class="note">Someone’s birthday today? Write a category about them. It needs one question for each value, 100 to 500.${bdayFull().length?` <b class="no">${n} of 5 done.</b>`:''}</span>`}</div>`}
-function bdayHTML(){return `${header('Birthday category')}
-  <div class="card"><div class="ed-clue" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-      <div class="opt"><label for="bd-name">Who’s the birthday star?</label><input id="bd-name" data-bd="name" maxlength="30" value="${esc(BDAY.name)}" placeholder="Their name"></div>
-      <div class="opt"><label for="bd-title">Category name (optional)</label><input id="bd-title" data-bd="title" maxlength="40" value="${esc(BDAY.title)}" placeholder="${esc(bdayTitle())}"></div></div>
-    <span class="note">Everything saves on this device as you type, and nobody else can see it. Add more than one question to a value and the game picks one at random.</span></div>
-  ${VALUES.map((v,r)=>{const l=r+1,list=BDAY.qs.map((q,i)=>({q,i})).filter(x=>x.q.level===l);const rows=list.length?list:[{q:{q:'',a:'',h:'',alt:''},i:'n'+l}];
-    return `<div class="card"><div class="row"><span class="bdval">${v}</span><span class="note">${['Easiest: everyone should get it','Easy','Medium','Tricky','Hardest: only best friends know'][r]}</span></div>
-    ${rows.map(({q,i})=>`<div class="bdq"><textarea id="bd-q-${i}" data-bd="q" data-i="${i}" aria-label="Question for ${v}" placeholder="Question">${esc(q.q)}</textarea>
-      <div class="bdq2"><input id="bd-a-${i}" data-bd="a" data-i="${i}" aria-label="Answer for ${v}" value="${esc(q.a)}" placeholder="Answer"><input id="bd-h-${i}" data-bd="h" data-i="${i}" aria-label="Hint" value="${esc(q.h)}" placeholder="Hint (optional)"></div>
-      ${list.length>1?`<button class="btn-sm btn-ghost" data-act="bday-rm" data-i="${i}">Remove this question</button>`:''}</div>`).join('')}
-    <div><button class="btn-sm" data-act="bday-add" data-v="${l}">＋ Add another ${v} question</button></div></div>`}).join('')}
-  <div class="card"><h2>Hosting on a different device?</h2><div class="row"><button class="btn-sm" data-act="bday-copy">Copy my questions</button><button class="btn-sm" data-act="bday-pasteopen">Paste questions here</button></div>
-    ${bdayPaste?'<textarea id="bd-paste" rows="4" aria-label="Paste copied questions" placeholder="Paste the copied text here"></textarea><div><button class="btn-sm btn-gold" data-act="bday-paste">Load these questions</button></div>':''}
-    <textarea id="bd-copy" hidden readonly rows="4" aria-label="Your questions as text"></textarea>
-    ${bdayMsg?`<span class="note"><b>${esc(bdayMsg)}</b></span>`:''}</div>
-  <div class="row"><span class="note">${bdayReady()?'✓ Ready to play':`${bdayRows()} of 5 values have a question and an answer`}</span><div class="spacer"></div><button class="btn-gold" data-act="bday-done">Done</button></div>`}
-function bdayInput(t){const f=t.dataset.bd;if(f==='name'||f==='title'){BDAY[f]=t.value}
-  else{let i=t.dataset.i;if(String(i)[0]==='n'){const l=+String(i).slice(1);BDAY.qs.push(bdayQ({level:l}));i=BDAY.qs.length-1;const box=t.closest('.bdq');box.querySelectorAll('[data-i]').forEach(x=>{x.dataset.i=i})}
-    if(BDAY.qs[i])BDAY.qs[i][f]=t.value}
-  saveBday()}
-function bdayAct(a,b){bdayMsg='';
-  if(a==='bday-open'){view='birthday';bdayPaste=false;render();window.scrollTo(0,0)}
-  else if(a==='bday-done'){BDAY.qs=BDAY.qs.filter(q=>q.q.trim()||q.a.trim());saveBday();setup.pick=setup.pick.filter(id=>BANK.some(x=>x.id===id));view='setup';render();window.scrollTo(0,0)}
-  else if(a==='bday-add'){const l=+b.dataset.v;if(!BDAY.qs.some(q=>q.level===l))BDAY.qs.push(bdayQ({level:l}));BDAY.qs.push(bdayQ({level:l}));saveBday();render();const el=$('#bd-q-'+(BDAY.qs.length-1));if(el)el.focus()}
-  else if(a==='bday-rm'){BDAY.qs.splice(+b.dataset.i,1);saveBday();render()}
-  else if(a==='bday-copy'){const txt=JSON.stringify(BDAY),ta=$('#bd-copy');const show=()=>{ta.hidden=false;ta.value=txt;ta.select()};try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied'},show)}catch{show()}}
-  else if(a==='bday-pasteopen'){bdayPaste=true;render();const el=$('#bd-paste');if(el)el.focus()}
-  else if(a==='bday-paste'){try{const o=JSON.parse($('#bd-paste').value);if(!o||!Array.isArray(o.qs))throw 0;BDAY=bdayClean(o);saveBday();bdayPaste=false;bdayMsg=`Loaded ${bdayFull().length} questions.`}catch{bdayMsg='That text isn’t a copied birthday category. Copy it again on the other device.'}render()}}
+/* ---------- shared question bank: categories and questions added inside the game ----------
+   Every item is one small record. Each open copy of the game keeps all of them on its own device and passes them on
+   live through free public message relays (MQTT), so whoever opens the game gets the latest ones. The newest edit wins. */
+const SYNC_TOPIC='jericojr-christmas-jeopardy-showdown/v1/bank/';
+const SYNC_URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const MINE='Added by us',MAX_ITEMS=2000;
+const cut=(v,n)=>String(v??'').replace(/[\u0000-\u001f]+/g,' ').slice(0,n);
+function cleanItem(o){if(!o||typeof o!=='object'||!/^[a-z0-9]{6,24}$/.test(o.id||''))return null;const ts=+o.ts;if(!(ts>0)||ts>Date.now()+86400000)return null;
+  if(o.del)return{id:o.id,ts,del:1};
+  if(o.t==='c'){const name=cut(o.name,40).trim();return name?{id:o.id,t:'c',ts,name}:null}
+  if(o.t!=='q')return null;const q=cut(o.q,400).trim(),a=cut(o.a,120).trim(),cat=cut(o.cat,60);if(!q||!a||!cat)return null;
+  return{id:o.id,t:'q',ts,cat,l:Math.min(5,Math.max(1,parseInt(o.l,10)||1)),q,a,h:cut(o.h,200).trim(),x:cut(o.x,300).trim(),img:/^art:[a-z-]{1,40}$/.test(o.img||'')?o.img:''}}
+let ITEMS={};(store.get('xjs.bank',[])||[]).forEach(o=>{const c=cleanItem(o);if(c)ITEMS[c.id]=c});
+const saveItems=()=>store.set('xjs.bank',Object.values(ITEMS));
+const live=t=>Object.values(ITEMS).filter(o=>o.t===t&&!o.del);
+/* built-in categories people can add to: everything except the ones that play music */
+const BASE_CATS=BANK.filter(b=>!b.clipByRow&&!b.q.some(q=>q[5])).map(b=>({key:'b:'+b.name,name:b.name,bank:b,own:false}));
+BASE_CATS.forEach(c=>{c.bank.base=c.bank.q.slice()});
+const emojiOnly=q=>/\p{Extended_Pictographic}/u.test(q)&&!/\p{L}/u.test(q);
+const toRow=o=>[o.l,o.q,o.a,o.h,o.x.split(/[|,]/).map(v=>v.trim()).filter(Boolean).join('|'),null,{img:o.img,emoji:emojiOnly(o.q),exact:false}];
+const catList=()=>[...live('c').sort((a,b)=>a.ts-b.ts).map(c=>({key:c.id,name:c.name,own:true})),...BASE_CATS];
+const addedTo=key=>live('q').filter(o=>o.cat===key);
+const rowsDone=key=>new Set(addedTo(key).map(o=>o.l)).size;
+function buildShared(){for(let i=BANK.length-1;i>=0;i--)if(BANK[i].group===MINE)BANK.splice(i,1);
+  BASE_CATS.forEach(c=>{const add=addedTo(c.key).map(toRow);
+    /* text questions added to an emoji category still show at normal size */
+    c.bank.q=[...c.bank.base,...add]});
+  live('c').sort((a,b)=>b.ts-a.ts).forEach(c=>{if(rowsDone(c.id)===5)BANK.unshift({id:'u-'+c.id,name:c.name,group:MINE,q:addedTo(c.id).map(toRow)})})}
+buildShared();
+function putItem(o){const old=ITEMS[o.id];o.ts=Math.max(Date.now(),old?old.ts+1:0);const c=cleanItem(o);if(!c)return null;ITEMS[c.id]=c;saveItems();buildShared();Sync.send(c);return c}
+/* something arrived from another device */
+let bankT=null;
+function takeItem(raw){const c=cleanItem(raw);if(!c)return false;const old=ITEMS[c.id];if(old&&old.ts>=c.ts)return false;if(!old&&Object.keys(ITEMS).length>=MAX_ITEMS)return false;ITEMS[c.id]=c;
+  clearTimeout(bankT);bankT=setTimeout(()=>{saveItems();buildShared();if(view==='setup'||view==='bank'){const a=document.activeElement;if(view==='bank')bankRefresh();else if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))render()}},150);return true}
+const Sync={cl:[],on:0,started:false,seenOn:[],
+  start(){if(this.started)return;this.started=true;const load=(urls)=>{const u=urls.shift();if(!u){this.started=false;return}const el=document.createElement('script');el.src=u;el.async=true;el.onload=()=>this.open();el.onerror=()=>{el.remove();load(urls)};document.head.appendChild(el)};
+    window.mqtt?this.open():load(['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js'])},
+  open(){SYNC_URLS.forEach((url,n)=>{let c;try{c=window.mqtt.connect(url,{clientId:'cjs-'+uid()+uid(),clean:true,reconnectPeriod:5000,connectTimeout:12000,keepalive:45})}catch{return}
+    this.cl[n]=c;const have=this.seenOn[n]={};let t=null;
+    c.on('connect',()=>{this.paint();c.subscribe(SYNC_TOPIC+'+',{qos:1},()=>{clearTimeout(t);t=setTimeout(()=>{/* pass on anything this relay is missing */Object.values(ITEMS).forEach(o=>{if(!(have[o.id]>=o.ts))this.pub(c,o)})},2500)})});
+    c.on('message',(topic,buf)=>{if(!topic.startsWith(SYNC_TOPIC)||buf.length>4000)return;let o;try{o=JSON.parse(buf.toString())}catch{return}if(!o||topic!==SYNC_TOPIC+o.id)return;have[o.id]=Math.max(have[o.id]||0,+o.ts||0);
+      if(takeItem(o))this.cl.forEach((d,k)=>{if(k!==n&&d&&d.connected&&!(this.seenOn[k]&&this.seenOn[k][o.id]>=o.ts))this.pub(d,ITEMS[o.id])})});
+    ['close','offline','error'].forEach(e=>c.on(e,()=>this.paint()))})},
+  pub(c,o){try{c.publish(SYNC_TOPIC+o.id,JSON.stringify(o),{qos:1,retain:true})}catch{}},
+  send(o){this.start();this.cl.forEach(c=>{if(c)this.pub(c,o)})},
+  live(){return this.cl.some(c=>c&&c.connected)},
+  html(){return this.live()?'<span class="pill"><i class="dot live"></i>Shared live</span>':'<span class="pill"><i class="dot"></i>Not connected: saved on this device, shares when you’re back online</span>'},
+  paint(){document.querySelectorAll('[data-sync]').forEach(el=>{el.innerHTML=this.html()})}};
+/* ---------- the question editor ---------- */
+const newDraft=l=>({l:l||1,q:'',a:'',h:'',x:''});
+let bk={from:'setup',cat:null,id:null,d:newDraft(),name:'',find:'',msg:'',ask:null};
+const bankCat=()=>catList().find(c=>c.key===bk.cat);
+const ownTotal=()=>live('q').length;
+function bankCardHTML(){return `<div class="card bankcard"><div class="row"><h2>Your questions & categories</h2><div class="spacer"></div><button class="btn-gold" data-act="bk-open">➕ Add questions</button></div>
+  <span class="note">Make new categories or add questions to the ones here. Everyone who opens this game gets them right away.${ownTotal()?` <b>${ownTotal()} added so far.</b>`:''}</span></div>`}
+function bankHTML(){const c=bk.cat&&bankCat();return c?bankCatHTML(c):bankListHTML()}
+function catButton(c){const n=addedTo(c.key).length,k=c.own?rowsDone(c.key):5;return `<button class="titem" data-act="bk-cat" data-k="${esc(c.key)}"><span style="flex:1;min-width:0"><b>${esc(c.name)}</b></span><span class="${c.own?(k===5?'ok':'no'):'muted'}">${c.own?(k===5?`✓ ${n} questions`:`${k} of 5 values`):n?`+${n} added`:''}</span></button>`}
+function bankListInner(){const all=catList(),own=all.filter(c=>c.own),old=oldBday();return `
+  ${own.length?`<div class="card"><h2>Added by us</h2><div class="tlist">${own.map(catButton).join('')}</div><span class="note">A category joins the game once it has a question for every value, 100 to 500.</span></div>`:''}
+  ${old?`<div class="card"><span class="note">This device still has ${old.qs.length} questions from the old birthday category. Bringing them over shares them with everyone who opens the game.</span><div><button class="btn-sm" data-act="bk-old">Bring them over as “${esc(old.name)}”</button></div></div>`:''}
+  <div class="card"><h2>Add to a built-in category</h2><div class="catpick bkcats">${all.filter(c=>!c.own).map(catButton).join('')}</div><span class="note">Song categories aren’t listed, because their questions need music.</span></div>`}
+function bankListHTML(){return `${header('Questions & categories')}
+  <div class="row"><button class="btn-ghost" data-act="bk-back">Back</button><div class="spacer"></div><span data-sync>${Sync.html()}</span></div>
+  <div class="card bankcard"><h2><label for="bk-name" style="all:unset">New category</label></h2><div class="row"><input id="bk-name" data-bk="name" maxlength="40" value="${esc(bk.name)}" placeholder="Like “90s Kids” or “Family Trivia”" style="flex:1;min-width:180px"><button class="btn-gold" data-act="bk-new">Create</button></div>
+    ${bk.msg?`<span class="note"><b>${esc(bk.msg)}</b></span>`:''}<span class="note">Anyone who opens the game can see what you add, so leave out private details.</span></div>
+  <div id="bklive" class="col" style="gap:18px">${bankListInner()}</div>`}
+const lvBtns=()=>`<div class="seg" role="group" aria-label="Value">${VALUES.map((v,i)=>`<button class="${bk.d.l===i+1?'sel':''}" aria-pressed="${bk.d.l===i+1}" data-act="bk-lvl" data-v="${i+1}">${v}</button>`).join('')}</div>`;
+function bankCatInner(c){const add=addedTo(c.key),base=c.own?[]:c.bank.base;return `
+  <div class="card"><h2>In this category</h2>${VALUES.map((v,r)=>{const mine=add.filter(o=>o.l===r+1),b=base.filter(q=>q[0]===r+1);return `<div class="bkrow"><span class="bdval">${v}</span><div class="col" style="flex:1;min-width:0">
+      ${mine.map(o=>`<div class="bkitem"><span style="flex:1;min-width:0">${o.img?'🖼️ ':''}${esc(o.q)}<br><span class="muted">${esc(o.a)}</span></span><span class="row" style="gap:6px">${bk.ask===o.id?`<button class="btn-sm btn-bad" data-act="bk-del" data-id="${o.id}">Delete for everyone</button>`:`<button class="btn-sm" data-act="bk-edit" data-id="${o.id}">Edit</button><button class="btn-sm btn-ghost" data-act="bk-del" data-id="${o.id}">Delete</button>`}</span></div>`).join('')}
+      ${b.map(q=>`<div class="bkitem muted"><span>${q[6]&&q[6].img?'🖼️ ':''}${esc(q[1])}<br>${esc(q[2])}</span></div>`).join('')}
+      ${!mine.length&&!b.length?'<span class="no">Needs a question</span>':''}</div></div>`}).join('')}
+    ${c.own?`<div>${bk.ask==='cat'?'<button class="btn-sm btn-bad" data-act="bk-delcat">Yes, delete this category for everyone</button>':'<button class="btn-sm btn-ghost" data-act="bk-delcat">Delete this category</button>'}</div>`:''}</div>`}
+function pickInner(c){const f=norm(bk.find),here=new Set([...addedTo(c.key).map(o=>o.q),...(c.own?[]:c.bank.base.map(q=>q[1]))]),out=[];
+  /* every question without sound, from every other category */
+  catList().forEach(k=>{if(k.key===c.key)return;const list=[...(k.own?[]:k.bank.base.map((q,i)=>({id:'B'+BASE_CATS.indexOf(k)+'.'+i,l:q[0],q:q[1],a:q[2]}))),...addedTo(k.key).map(o=>({id:o.id,l:o.l,q:o.q,a:o.a}))];
+    list.forEach(q=>{if(q.q==='Which country’s flag is this?'?addedTo(c.key).some(o=>o.a===q.a):here.has(q.q))return;if(!f||norm(q.q+' '+q.a+' '+k.name).includes(f))out.push(Object.assign(q,{cat:k.name}))})});
+  return `<span class="note">${out.length} question${out.length===1?'':'s'}${out.length>40?'. Showing 40; search to narrow it down':''}.</span><div class="tlist">${out.slice(0,40).map(q=>`<div class="bkitem"><span class="pill" style="min-width:48px;justify-content:center">${q.l*100}</span><span style="flex:1;min-width:0">${esc(q.q)}<br><span class="muted">${esc(q.a)} · ${esc(q.cat)}</span></span><button class="btn-sm" data-act="bk-copy" data-id="${esc(q.id)}">Add</button></div>`).join('')}</div>`}
+function bankCatHTML(c){const d=bk.d;return `${header('Questions & categories')}
+  <div class="row"><button class="btn-ghost" data-act="bk-back">All categories</button><div class="spacer"></div><span data-sync>${Sync.html()}</span></div>
+  <h2 style="font-family:var(--f-display);font-weight:400;font-size:32px">${esc(c.name)}</h2>
+  <div class="card bankcard" id="bkform"><h2>${bk.id?'Edit question':'Write a new question'}</h2>${lvBtns()}
+    <textarea id="bk-q" data-bk="q" maxlength="400" aria-label="Question" placeholder="Question">${esc(d.q)}</textarea>
+    <div class="bdq2"><input id="bk-a" data-bk="a" maxlength="120" aria-label="Answer" value="${esc(d.a)}" placeholder="Answer"><input id="bk-h" data-bk="h" maxlength="200" aria-label="Hint" value="${esc(d.h)}" placeholder="Hint (optional)"></div>
+    <input id="bk-x" data-bk="x" maxlength="300" aria-label="Other accepted answers" value="${esc(d.x)}" placeholder="Other answers to accept, separated by commas (optional)">
+    <div class="row"><button class="btn-gold" data-act="bk-save">${bk.id?'Save changes':'Add question'}</button>${bk.id?'<button class="btn-ghost" data-act="bk-cancel">Cancel</button>':''}<span class="note" role="status"><b>${esc(bk.msg)}</b></span></div></div>
+  <details class="card" id="bkpick" ${bk.pick?'open':''}><summary class="eyebrow" style="cursor:pointer" data-act="bk-pick">Add questions from other categories</summary>
+    <input id="bk-find" data-bk="find" aria-label="Search questions" value="${esc(bk.find)}" placeholder="Search questions, answers or categories"><div id="bkfound" class="col">${pickInner(c)}</div></details>
+  <div id="bklive" class="col" style="gap:18px">${bankCatInner(c)}</div>`}
+/* refresh the lists without touching what someone is typing */
+function bankRefresh(){const c=bk.cat&&bankCat();if(bk.cat&&!c){bk.cat=null;bk.msg='That category was deleted on another device.';render();return}const el=$('#bklive');if(el)el.innerHTML=c?bankCatInner(c):bankListInner();const f=$('#bkfound');if(f&&c)f.innerHTML=pickInner(c)}
+let findT=null;
+function bankInput(t){const f=t.dataset.bk;if(f==='name')bk.name=t.value;else if(f==='find'){bk.find=t.value;clearTimeout(findT);findT=setTimeout(()=>{const el=$('#bkfound'),c=bankCat();if(el&&c)el.innerHTML=pickInner(c)},150)}else bk.d[f]=t.value}
+/* after adding, jump to the next value that still needs a question */
+const nextLevel=(key,l)=>{const c=catList().find(k=>k.key===key);if(!c||!c.own)return l;const has=new Set(addedTo(key).map(o=>o.l));for(let i=0;i<5;i++){const v=(l-1+i)%5+1;if(!has.has(v))return v}return l};
+const sharedMsg=()=>Sync.live()?'Everyone has it now.':'Saved here. It will share when you’re back online.';
+function oldBday(){const o=store.get('xjs.bday',null);if(!o||!Array.isArray(o.qs))return null;const qs=o.qs.filter(q=>q&&String(q.q||'').trim()&&String(q.a||'').trim());return qs.length?{qs,name:cut(o.title,40).trim()||(cut(o.name,30).trim()?'All About '+cut(o.name,30).trim():'The Birthday Star')}:null}
+function bankAct(a,b){const top=()=>window.scrollTo(0,0),msg=bk.msg;bk.msg='';if(a!=='bk-del'&&a!=='bk-delcat')bk.ask=null;
+  if(a==='bk-open'){bk=Object.assign(bk,{from:view==='host'?'host':'setup',cat:null,id:null,d:newDraft(),pick:false,find:''});view='bank';Sync.start();render();top()}
+  else if(a==='bk-back'){if(bk.cat){bk.cat=null;bk.id=null;bk.d=newDraft();bk.pick=false}else{view=bk.from==='host'&&S?'host':'setup'}render();if(view==='host')hostAudio();top()}
+  else if(a==='bk-new'){const name=cut(bk.name,40).trim();if(!name){$('#bk-name')?.focus();return}
+    const same=catList().find(c=>norm(c.name)===norm(name))||BANK.find(c=>norm(c.name)===norm(name));if(same){bk.msg=`There’s already a category called “${same.name}.”`;render();return}
+    const c=putItem({id:uid()+uid().slice(0,4),t:'c',name});if(!c)return;bk.name='';bk.cat=c.id;bk.d=newDraft();bk.id=null;bk.pick=false;render();top();$('#bk-q')?.focus()}
+  else if(a==='bk-cat'){bk.cat=b.dataset.k;bk.id=null;bk.d=newDraft(nextLevel(bk.cat,1));bk.pick=false;bk.find='';render();top()}
+  else if(a==='bk-lvl'){bk.d.l=+b.dataset.v;b.parentElement.outerHTML=lvBtns()}
+  else if(a==='bk-save'){const d=bk.d;if(!d.q.trim()){$('#bk-q').focus();return}if(!d.a.trim()){$('#bk-a').focus();return}const old=bk.id&&ITEMS[bk.id];
+    const o=putItem({id:bk.id||uid()+uid().slice(0,4),t:'q',cat:bk.cat,l:d.l,q:d.q,a:d.a,h:d.h,x:d.x,img:old?old.img:''});if(!o)return;bk.msg=(bk.id?'Changed. ':'Added. ')+sharedMsg();bk.id=null;bk.d=newDraft(nextLevel(bk.cat,o.l));render();$('#bk-q')?.focus()}
+  else if(a==='bk-edit'){const o=ITEMS[b.dataset.id];if(!o||o.del)return;bk.id=o.id;bk.d={l:o.l,q:o.q,a:o.a,h:o.h,x:o.x};render();$('#bkform')?.scrollIntoView({block:'start'});$('#bk-q')?.focus({preventScroll:true})}
+  else if(a==='bk-cancel'){bk.id=null;bk.d=newDraft(nextLevel(bk.cat,1));render()}
+  else if(a==='bk-del'){const id=b.dataset.id;if(bk.ask!==id){bk.ask=id;bankRefresh();return}bk.ask=null;putItem({id,del:1});if(bk.id===id){bk.id=null;bk.d=newDraft();render()}else bankRefresh()}
+  else if(a==='bk-delcat'){if(bk.ask!=='cat'){bk.ask='cat';bankRefresh();return}bk.ask=null;const key=bk.cat;addedTo(key).forEach(o=>putItem({id:o.id,del:1}));putItem({id:key,del:1});bk.cat=null;bk.id=null;bk.msg='Category deleted.';render();top()}
+  else if(a==='bk-pick'){bk.pick=!bk.pick}
+  else if(a==='bk-copy'){const id=b.dataset.id,m=/^B(\d+)\.(\d+)$/.exec(id);let o;if(m){const q=BASE_CATS[+m[1]]?.bank.base[+m[2]];if(!q)return;o={l:q[0],q:q[1],a:q[2],h:q[3],x:String(q[4]).replace(/\|/g,', '),img:q[6]?q[6].img:''}}else{const s=ITEMS[id];if(!s||s.del)return;o={l:s.l,q:s.q,a:s.a,h:s.h,x:s.x,img:s.img}}
+    putItem(Object.assign({id:uid()+uid().slice(0,4),t:'q',cat:bk.cat},o));if(!bk.id&&!bk.d.q)bk.d.l=nextLevel(bk.cat,bk.d.l);const seg=document.querySelector('#bkform .seg');if(seg)seg.outerHTML=lvBtns();bankRefresh()}
+  else if(a==='bk-old'){const o=oldBday();if(!o)return;const c=putItem({id:uid()+uid().slice(0,4),t:'c',name:o.name});o.qs.forEach(q=>putItem({id:uid()+uid().slice(0,4),t:'q',cat:c.id,l:q.level,q:q.q,a:q.a,h:q.h,x:String(q.alt||'').replace(/\|/g,', '),img:''}));store.set('xjs.bday',null);bk.cat=c.id;bk.d=newDraft(nextLevel(c.id,1));render();top()}}
 let custom=store.get('xjs.custom',[]);
 let S=store.get('xjs.host',null);
 let setup=Object.assign({preset:'random',pick:[],skip:[],source:'bank',customId:null,settings:clone(DEF_SET)},store.get('xjs.setup',{}));
@@ -445,7 +513,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612211500-x1';
+const APP_VERSION='202612212100-x2';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -484,8 +552,7 @@ function smoothNote(ac,f,t,dur,dest){const g=ac.createGain(),o1=ac.createOscilla
 function tone(ac,f,t,d,type,vol,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(dest||ac.destination);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.start(t);o.stop(t+d+0.05)}
 /* the only sound effects: correct and wrong */
-function sfx(kind){const ac=audio();if(!ac)return;const t=ac.currentTime+0.02;const g=ac.createGain();g.gain.value=vol('fx');g.connect(ac.destination);setTimeout(()=>{try{g.disconnect()}catch{}},kind==='bday'?12000:3000);
-  if(kind==='bday'){/* Happy Birthday to You (public domain) */let at=t;'G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:2.5'.split(' ').forEach(k=>{const [n,d]=k.split(':');smoothNote(ac,noteFreq(n),at,d*.36,g);at+=d*.36});return}
+function sfx(kind){const ac=audio();if(!ac)return;const t=ac.currentTime+0.02;const g=ac.createGain();g.gain.value=vol('fx');g.connect(ac.destination);setTimeout(()=>{try{g.disconnect()}catch{}},3000);
   if(kind==='ok'){[[659.3,0,.16],[880,.12,.16],[1318.5,.24,.45]].forEach(([f,o,d])=>tone(ac,f,t+o,d,'triangle',.35,g))}
   else if(kind==='timeup'){[0,.28,.56].forEach((o,i)=>{tone(ac,i<2?233:116.5,t+o,i<2?.22:.75,'square',.12,g);tone(ac,i<2?466:233,t+o,i<2?.2:.7,'sawtooth',.05,g)})}
   else{tone(ac,155.6,t,.55,'sawtooth',.18,g);tone(ac,146.8,t+.02,.6,'square',.08,g)}}
@@ -630,15 +697,21 @@ function trimSilence(b){try{const n=b.length,ch=[...Array(b.numberOfChannels)].m
   const out=audio().createBuffer(b.numberOfChannels,z-a+1,b.sampleRate);ch.forEach((c,i)=>out.copyToChannel?out.copyToChannel(c.subarray(a,z+1),i):out.getChannelData(i).set(c.subarray(a,z+1)));return out}catch{return b}}
 function alertNote(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
 async function restoreThemeFile(){const v=await fileStore.get();if(!v||!v.data)return;try{Music.buf=await decodeAudio(v.data.slice(0));Music.fname=v.name||'Your music';if(Music.kind==='show'){const k=Music.kind;Music.stop();Music.start(k)}if(view==='host'||view==='display'||view==='setup')render()}catch{}}
+const LOUNGE={ch:[[['C3','E3','G3','A3'],['E4','G4','B4']],[['A2','C#3','E3','G3'],['G4','C#5','E4']],[['D3','F3','A3','C4'],['F4','A4','C5']],[['G2','B2','D3','F3'],['F4','B4','D4']],
+    [['E3','G3','B3','G3'],['G4','B4','D5']],[['A2','C#3','E3','C#3'],['G4','C#5','E4']],[['D3','F3','A3','F3'],['F4','A4','C5']],[['G2','B2','C3','B2'],['E4','G4','D4']],
+    [['F3','A3','C4','A3'],['A4','C5','E4']],[['F#3','A3','C4','A3'],['A4','C5','D#4']],[['G3','E3','C3','E3'],['G4','C5','E4']],[['A2','E3','G3','E3'],['G4','C#5','E4']],
+    [['D3','F#3','A3','F#3'],['F#4','A4','C5']],[['D3','C3','B2','A2'],['F#4','A4','C5']],[['G2','B2','D3','B2'],['F4','A4','B4']],[['G2','A2','B2','D3'],['F4','B4','D4']]],
+  mel:['E5 . G5 . A5 G5 . E5','. C#5 . E5 . G5 . .','F5 . A5 . C6 A5 . F5','. D5 . F5 . B4 . .','G5 . E5 . B5 G5 . E5','. E5 C#5 . A4 . . .','D5 F5 . A5 . F5 D5 .','B4 . D5 . C5 . . .',
+    'A5 . . C6 . A5 . .','. A5 . C6 . . . .','G5 . . E5 . G5 . .','. C#5 E5 . G5 . . .','F#5 . A5 . C6 . A5 .','. F#5 . D5 . . . .','F5 . D5 . B4 . D5 .','G5 . . . . . . .'].map(x=>x.split(' ').map(n=>n==='.'?'':n))};
 const Music={on:false,kind:null,el:null,timer:null,bus:null,step:0,next:0,prog:()=>0,
   start(kind){if(this.on&&this.kind===kind){if(this.spot)ThemeSpot.kick();if(this.sdk&&!SpotSDK.want)SpotSDK.play();return}this.stop();this.on=true;this.kind=kind;
     if(kind==='show'&&this.buf){const ac=audio();if(ac){this.bus=ac.createGain();this.bus.gain.value=vol('music');this.bus.connect(ac.destination);
       const src=ac.createBufferSource();src.buffer=this.buf;src.loop=true;src.connect(this.bus);src.start(0,this.at%this.buf.duration);this.src=src;this.t0=ac.currentTime-(this.at%this.buf.duration);return}}
     if(kind==='show'&&SpotSDK.ready()&&ThemeSpot.id()){this.sdk=true;SpotSDK.vol(vol('music'));SpotSDK.play();return}
-    if(kind==='show'){if(ThemeSpot.start())this.spot=true;else{this.on=false;this.kind=null}return}
+    if(kind==='show'&&ThemeSpot.start()){this.spot=true;this.hold=ThemeSpot.preview===true||(ThemeSpot.tries=(ThemeSpot.tries||0)+1)>1&&!ThemeSpot.ok?0:Date.now()+2500}
     const ac=audio();if(!ac){this.on=false;this.kind=null;return}
     this.bus=ac.createGain();this.bus.gain.value=vol('music')*0.55;this.bus.connect(ac.destination);this.step=0;this.next=ac.currentTime+0.1;
-    this.timer=setInterval(()=>{const a=actx;if(!a||!this.bus)return;while(this.next<a.currentTime+0.35){this.next+=this.tension(this.next);this.step++}},70)},
+    this.timer=setInterval(()=>{const a=actx;if(!a||!this.bus)return;if(this.next<a.currentTime)this.next=a.currentTime+0.05;while(this.next<a.currentTime+0.35){this.next+=kind==='show'?this.lounge(this.next):this.tension(this.next);this.step++}},70)},
   stop(){if(this.sdk){this.sdk=false;SpotSDK.pause()}if(this.src){try{this.at=actx.currentTime-this.t0;this.src.stop()}catch{}this.src=null}this.on=false;this.kind=null;if(this.spot){this.spot=false;ThemeSpot.stop()}clearInterval(this.timer);this.timer=null;try{this.bus&&this.bus.disconnect()}catch{}this.bus=null},
   vol(v){musicVol=v;store.set('xjs.vol',v);SpotSDK.vol(v);if(this.bus)this.bus.gain.value=this.src?v:v*0.55},
   at:0,buf:null,src:null,fname:'',
@@ -646,6 +719,16 @@ const Music={on:false,kind:null,el:null,timer:null,bus:null,step:0,next:0,prog:(
     if(!f){this.buf=null;this.fname='';fileStore.del();if(k)this.start(k);render();return}
     try{const data=await f.arrayBuffer();this.buf=await decodeAudio(data.slice(0));this.fname=f.name;fileStore.put({name:f.name,data})}catch{this.buf=null;this.fname='';alertNote('That file’s sound couldn’t be read on this browser. Try an MP3, M4A or MP4.')}
     if(k)this.start(k);render()},
+  /* original background tune: a swinging 16-bar game-show loop with sleigh bells, played by the game itself.
+     It steps aside whenever the Spotify theme is really playing on this screen. */
+  lounge(t){const i=this.step%8,bar=Math.floor(this.step/8)%16,e=60/126/2,d=i%2?e*.72:e*1.28,b=this.bus;
+    if(this.spot&&(ThemeSpot.isPlaying()||Date.now()<this.hold))return d;
+    const f=n=>noteFreq(n),[bass,chord]=LOUNGE.ch[bar],m=LOUNGE.mel[bar][i];
+    if(i%2===0)tone(actx,f(bass[i/2]),t,e*1.7,'triangle',.62,b);
+    if(i===2||i===5)chord.forEach(n=>tone(actx,f(n),t,e*.9,'triangle',.12,b));
+    if(m){tone(actx,f(m),t,e*3.4,'sine',.38,b);tone(actx,f(m)*4,t,.09,'sine',.07,b)}
+    if(i===2||i===6)[5900,7300].forEach(x=>tone(actx,x,t,.07,'triangle',.045,b));
+    tone(actx,8800,t,.025,'triangle',i%2?.016:.028,b);return d},
   tension(t){
     const p=Math.min(1,Math.max(0,this.prog()||0)),e=60/(92*(1+0.55*p))/2,s=this.step,bar=Math.floor(s/8)%4,i=s%8,b=this.bus;
     const A=n=>110*Math.pow(2,n/12),root=[0,1,2,3][bar];
@@ -851,19 +934,23 @@ function clipStatusText(){const st=clipState(),c=S.clip||{},where=displayOn()?'o
   if(c.full&&st!=='idle'){const sp=S.spos||{},pos=sp.paused||st==='paused'?sp.pos||0:(sp.pos||0)+(Date.now()-(sp.at||Date.now()))/1000;return `${st==='paused'?'❚❚ Paused':'▶ Full song playing '+where} · ${fmtT(Math.floor(pos))}${sp.dur?' / '+fmtT(Math.floor(sp.dur)):''}`}
   if(st==='playing')return `▶ Playing ${where} · ${Math.ceil((c.end-Date.now())/1000)}s left`;if(st==='paused')return `❚❚ Paused · ${Math.ceil((c.left||0)/1000)}s left`;return 'Ready'}
 function setMusic(kind){if(Clip.playing)kind=null;if(!kind){if(Music.on)Music.stop()}else Music.start(kind)}
-function wantMusic(ph,run,tmusic,music){if(tmusic&&run&&(ph==='clue'||ph==='final-clue'))return 'tension';return music&&['lobby','board','final-cat','over'].includes(ph)?'show':null}
+function wantMusic(ph,run,tmusic,music,song){if(ph==='clue'&&song)return null;if(tmusic&&run&&(ph==='clue'||ph==='final-clue'))return 'tension';return music?'show':null}
 const displayOn=()=>[...conns.values()].some(v=>v.role==='display');
-function fire(kind){S.fx={n:(S.fx?.n||0)+1,k:kind};if(kind==='bday')S.fx.nm=short(BDAY.name,30);if(!displayOn()&&S.sound!==false)sfx(kind);flash(kind,S.fx.nm)}
+function fire(kind){S.fx={n:(S.fx?.n||0)+1,k:kind};if(!displayOn()&&S.sound!==false)sfx(kind);flash(kind)}
 let flashT=null;
-function flash(kind,nm){let el=document.getElementById('fxflash');if(!el){el=document.createElement('div');el.id='fxflash';el.setAttribute('aria-live','assertive');document.documentElement.appendChild(el)}
-  const txt={ok:'Correct!',no:'Wrong!',timeup:'Time’s up!',bday:'Happy birthday'+(nm?`, ${esc(short(nm,30))}`:'')+'!'}[kind];if(!txt)return;
-  el.className='';void el.offsetWidth;el.className='fxflash '+(kind==='bday'?'fx-bday':kind==='ok'?'fx-ok':'fx-no');el.innerHTML=kind==='bday'?`${confetti()}<span>🎂 ${txt}</span>`:`<span>${kind==='ok'?'✓':'✗'} ${txt}</span>`;
-  clearTimeout(flashT);flashT=setTimeout(()=>{el.className='';el.innerHTML=''},kind==='bday'?7000:1700)}
-function confetti(){const c=['#ffcf5c','#e23b4a','#2fa574','#fdf8ee','#6fc3e8'];return Array.from({length:70},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${c[i%5]};animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s"></i>`).join('')}
-function hostAudio(){if(view!=='host'||!S)return;Music.prog=()=>S&&S.tmr?1-tLeft()/(S.tmr.len||1):0;if(displayOn()||S.sound===false){setMusic(null);return}setMusic(wantMusic(S.phase,!!S.tmr?.run,S.tmusic!==false,!!S.music))}
+function flash(kind){let el=document.getElementById('fxflash');if(!el){el=document.createElement('div');el.id='fxflash';el.setAttribute('aria-live','assertive');document.documentElement.appendChild(el)}
+  const txt={ok:'Correct!',no:'Wrong!',timeup:'Time’s up!'}[kind];if(!txt)return;
+  el.className='';void el.offsetWidth;el.className='fxflash '+(kind==='ok'?'fx-ok':'fx-no');el.innerHTML=`<span>${kind==='ok'?'✓':'✗'} ${txt}</span>`;
+  clearTimeout(flashT);flashT=setTimeout(()=>{el.className='';el.innerHTML=''},1700)}
+/* the host's setup and editing screens have music too */
+const MENU=['setup','bank','editor'];
+const musicOn=()=>S?S.music!==false&&S.sound!==false:store.get('xjs.music',true)!==false;
+const musicBtn=()=>`<button class="btn-sm btn-ghost" data-act="music-pref" aria-pressed="${musicOn()}">${musicOn()?'♪ Music: on':'♪ Music: off'}</button>`;
+function menuAudio(){if(MENU.includes(view))setMusic(musicOn()&&!(S&&displayOn())?'show':null);else if(view==='role'||view==='player')setMusic(null)}
+function hostAudio(){if(view!=='host'||!S)return;Music.prog=()=>S&&S.tmr?1-tLeft()/(S.tmr.len||1):0;if(displayOn()||S.sound===false){setMusic(null);return}setMusic(wantMusic(S.phase,!!S.tmr?.run,S.tmusic!==false,!!S.music,!!(curClue()&&curClue().m)))}
 function musicControlsHTML(){return `<div class="row"><label for="musicfile" class="lbl" style="margin:0">Theme from a music file (optional)</label><input type="file" id="musicfile" accept="audio/*,video/*,.mov,.mp4,.m4a" data-music="file" style="width:auto;max-width:100%;min-width:0">${Music.buf?`<span class="pill">♪ ${esc(Music.fname)}</span><button class="btn-sm btn-ghost" data-act="music-builtin">Use the Spotify theme again</button>`:''}
 </div>
-  <span class="note">${Music.buf?'Your file loops with no gap at all and is remembered on this device.':'The Jeopardy theme plays from Spotify on a loop. Its volume follows this device’s volume (the slider sets the timer music). If it doesn’t start, tap anywhere once.'} You can choose an audio file (MP3 or M4A) or a video (like a screen recording), and the game plays its sound. Silence at the start and end is trimmed so it loops with no gap. The file stays on this device and is never uploaded.</span>`}
+  <span class="note">${Music.buf?'Your file loops with no gap at all and is remembered on this device.':'The game has its own background music, so something always plays. When Spotify is logged in on this screen, the Jeopardy theme takes over. If you hear nothing, tap anywhere once.'} You can choose an audio file (MP3 or M4A) or a video (like a screen recording), and the game plays its sound. Silence at the start and end is trimmed so it loops with no gap. The file stays on this device and is never uploaded.</span>`}
 let wakeLock=null;async function keepAwake(){try{if(navigator.wakeLock&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(view==='display'||view==='host'))keepAwake()});
 
@@ -940,7 +1027,7 @@ function sendEnded(){conns.forEach((_,c)=>{try{c.open&&c.send({t:'ended'})}catch
 function endGame(){sendEnded();const p0=peer;peer=null;clearTimeout(retryT);setTimeout(()=>{try{p0&&p0.destroy()}catch{}},800);conns=new Map();net='off';netCode='';
   Music.stop();S=null;store.set('xjs.host',null);confirmEnd=false;showLobby=false;view='role';render()}
 function onEnded(){ended=true;netClose();Music.stop();PS=null;PSkey='';lastFx=null;
-  if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k,st.fx.nm);lastFxP=fn;P.step='code';savePlayer()}else if(view==='display'){D.step='code';saveDisplay()}render()}
+  if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k);lastFxP=fn;P.step='code';savePlayer()}else if(view==='display'){D.step='code';saveDisplay()}render()}
 function endConfirmHTML(){return `<div class="confirm row"><span style="flex:1">End the game for everyone? All players and the TV board will be sent back to the start screen.</span><button class="btn-sm" data-act="end-no">Keep playing</button><button class="btn-sm btn-bad" data-act="end-yes">End game</button></div>`}
 const endedNote=()=>ended?'<div class="card status">The host ended the game. Thanks for playing!</div>':'';
 function send(m){try{hconn&&hconn.open&&hconn.send(m)}catch{}}
@@ -1041,7 +1128,7 @@ function createGame(){
   const keep=S&&S.phase==='lobby'?S:null;
   S={code:keep?.code||newCode(),game:g,settings:clone(setup.settings),teams:keep?.teams||[],members:keep?.members||{},phase:'lobby',used:[0,1,2,3,4].map(()=>[0,0,0,0,0]),dds,
      cur:null,turn:0,answering:null,tried:[],revealed:false,hint:false,epoch:1,buzzOpen:false,tmr:{len:setup.settings.timer*1000,left:setup.settings.timer*1000,run:false,end:0},
-     scored:{},judged:{},ddWager:'',ddTeam:null,final:{wagers:{},marks:{}},inbox:{buzz:[],ans:{},wag:{},fans:{}},tv:false,sound:S?.sound!==false,music:S?.music!==false,tmusic:S?.tmusic!==false,fullOnly:S?.fullOnly!==false,vol:Object.assign({},VOL_DEF,S?.vol||store.get('xjs.vols',{}))};
+     scored:{},judged:{},ddWager:'',ddTeam:null,final:{wagers:{},marks:{}},inbox:{buzz:[],ans:{},wag:{},fans:{}},tv:false,sound:S?.sound!==false,music:S?S.music!==false:store.get('xjs.music',true)!==false,tmusic:S?.tmusic!==false,fullOnly:S?.fullOnly!==false,vol:Object.assign({},VOL_DEF,S?.vol||store.get('xjs.vols',{}))};
   saveHost();return !keep;
 }
 const curClue=()=>S.cur?S.game.cats[S.cur.c].clues[S.cur.r]:null;
@@ -1129,20 +1216,20 @@ function paintTimer(left,len){const bn=$('#bignum');if(bn){const v=String(Math.c
 
 /* ---------- client: receiving state ---------- */
 let lastFx=null,lastClip=null,lastFxP=null;
-function displayAudio(){if(view!=='display')return;Music.prog=()=>{const left=pTimer.run?Math.max(0,pTimer.end-Date.now()):pTimer.left;return 1-left/(pTimer.len||1)};if(D.mute||D.step!=='live'||!PS||PS.snd===false){setMusic(null);return}setMusic(wantMusic(PS.ph,!!(PS.tm&&PS.tm.run),PS.tmusic!==false,!!PS.music))}
+function displayAudio(){if(view!=='display')return;Music.prog=()=>{const left=pTimer.run?Math.max(0,pTimer.end-Date.now()):pTimer.left;return 1-left/(pTimer.len||1)};if(D.mute||D.step!=='live'||!PS||PS.snd===false){setMusic(null);return}setMusic(wantMusic(PS.ph,!!(PS.tm&&PS.tm.run),PS.tmusic!==false,!!PS.music,!!(PS.clue&&PS.clue.m)))}
 function myTeamIdx(st){return st?st.teams.findIndex(t=>(t.m||[]).some(m=>m.p===P.pid)):-1}
 function applyState(st){
   if(!st||typeof st!=='object'||!Array.isArray(st.teams))return;
   if(st.tm)pTimer={left:st.tm.left,run:st.tm.run,len:st.tm.len||1,end:Date.now()+st.tm.left};
   if(st.first&&st.first.left>0){clearTimeout(window.firstT);window.firstT=setTimeout(()=>{if(PS){PS.first=null;render()}},st.first.left+50)}
   if(view==='display'&&st.tvSizeN&&st.tvSizeN!==D.tvSizeN){D.tvSizeN=st.tvSizeN;if(TV_SIZES.includes(+st.tvSize)){D.tvSize=+st.tvSize;saveDisplay()}}
-  if(view==='display'){setTimeout(applyVolumes,0);if(D.spotCheck!=null&&st.spotCheck!==D.spotCheck){sentPv=null;resetSpotify()}D.spotCheck=st.spotCheck;sendSpotStat();if(PS&&PS.fullOnly!==st.fullOnly)setTimeout(()=>ThemeSpot.kick(),0);const n=st.fx?st.fx.n:0;if(lastFx!=null&&n!==lastFx&&st.fx){if(!D.mute&&st.snd!==false)sfx(st.fx.k);flash(st.fx.k,st.fx.nm)}lastFx=n;
+  if(view==='display'){setTimeout(applyVolumes,0);if(D.spotCheck!=null&&st.spotCheck!==D.spotCheck){sentPv=null;resetSpotify()}D.spotCheck=st.spotCheck;sendSpotStat();if(PS&&PS.fullOnly!==st.fullOnly)setTimeout(()=>ThemeSpot.kick(),0);const n=st.fx?st.fx.n:0;if(lastFx!=null&&n!==lastFx&&st.fx){if(!D.mute&&st.snd!==false)sfx(st.fx.k);flash(st.fx.k)}lastFx=n;
     const on=!D.mute&&st.snd!==false,cn=st.clip?st.clip.n:0;playingN=cn;if(lastClip!=null&&cn!==lastClip&&st.clip){if(on)runClip(st.clip.act,st.clue&&st.clue.m,st.clip.at,st.clue&&st.clue.full);else Clip.stop()}lastClip=cn;
     if(!on&&Clip.playing)Clip.stop();if(st.ph==='clue'&&st.clue&&st.clue.m&&st.clue.m.spotify&&!Clip.playing)Spot.cue(st.clue.m.spotify);if(st.ph!=='clue'&&Clip.playing)Clip.stop();PS=st;displayAudio()}
   const k=JSON.stringify(Object.assign({},st,{tm:{run:st.tm?.run,left:st.tm?.run?0:st.tm?.left}}));
   if(k===PSkey)return;
   const newEp=!PS||PS.epoch!==st.epoch;PS=st;PSkey=k;
-  if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k,st.fx.nm);lastFxP=fn;
+  if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k);lastFxP=fn;
     if(newEp)pDraft.ans='';
   }
   const a=document.activeElement;const keep=a&&['p-ans','p-wager','p-fans','p-name','p-newteam','p-rename'].includes(a.id)&&!newEp?a.id:null;
@@ -1158,10 +1245,11 @@ function render(){
   document.body.classList.toggle('tuning',view==='tuner');if(view!=='tuner')Tuner.close();
   if(spotDone){$('#app').innerHTML=spotDoneHTML();return}
   if(view==='display'&&document.activeElement&&document.activeElement.id==='spot-cid'){renderHeld=true;return}
-  $('#app').innerHTML=view==='tuner'?tunerHTML():view==='role'?roleHTML():view==='setup'?setupHTML():view==='birthday'?bdayHTML():view==='editor'?editorHTML():view==='host'?hostHTML():view==='display'?displayHTML():playerHTML();
+  $('#app').innerHTML=view==='tuner'?tunerHTML():view==='role'?roleHTML():view==='setup'?setupHTML():view==='bank'?bankHTML():view==='editor'?editorHTML():view==='host'?hostHTML():view==='display'?displayHTML():playerHTML();
   if(view==='host'&&S&&(S.phase==='lobby'||showLobby))drawQR(joinLink(S.code),200);
   if(view==='display'&&PS&&PS.ph==='lobby')drawQR(joinLink(PS.code),260);
   if(view==='tuner')Tuner.paint();
+  menuAudio();
 }
 function refreshParts(){
   if(view!=='host'||!S)return;
@@ -1232,10 +1320,10 @@ function roleHTML(){
   <div class="card note" style="gap:6px"><b style="color:var(--text)">How it works</b>Host on a tablet, open “Show the board” on the laptop connected to the TV, and players scan the QR code with any phone. No accounts or apps needed. Keep the host’s screen open during the game; it runs the game for everyone.</div>`;
 }
 function segHTML(key,opts){return `<div class="seg" role="group">${opts.map(([v,l])=>`<button class="${setup.settings[key]===v?'sel':''}" data-act="set" data-k="${key}" data-v="${esc(JSON.stringify(v))}">${esc(l)}</button>`).join('')}</div>`}
-function grouped(btn,noBday){return ['Birthday','Christmas','Songs','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i&&!(noBday&&g==='Birthday')).map(g=>{const l=BANK.filter(b=>b.group===g);return l.length?`<div class="opt"><span class="lbl">${g==='Birthday'?'🎂 Birthday':esc(g)}</span><div class="catpick">${l.map(btn).join('')}</div></div>`:''}).join('')}
+function grouped(btn){return ['Added by us','Christmas','Songs','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i).map(g=>{const l=BANK.filter(b=>b.group===g);return l.length?`<div class="opt"><span class="lbl">${esc(g)}</span><div class="catpick">${l.map(btn).join('')}</div></div>`:''}).join('')}
 function setupHTML(){
   const st=setup.settings;
-  return `${header('Create a game')}
+  return `${header('Create a game')}<div class="row"><div class="spacer"></div>${musicBtn()}</div>
   <div class="card">
     <h2>1. Questions</h2>
     <div class="seg"><button class="${setup.source==='bank'?'sel':''}" data-act="src" data-v="bank">Question bank</button><button class="${setup.source==='custom'?'sel':''}" data-act="src" data-v="custom">My saved games (${custom.length})</button></div>
@@ -1243,19 +1331,19 @@ function setupHTML(){
       <span class="note">Every new game pulls fresh random questions from a bank of ${BANK.reduce((s,b)=>s+b.q.length,0)} questions, each with a hint.</span>
       <div class="chips">${PRESETS.map(p=>`<button class="chip ${setup.preset===p.id?'sel':''}" data-act="preset" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>
       ${setup.preset==='pick'?`<span class="lbl">Pick 5 categories (${setup.pick.length}/5)</span>${grouped(b=>`<button class="${setup.pick.includes(b.id)?'sel':''}" data-act="pickcat" data-v="${b.id}">${esc(b.name)}</button>`)}`:
-`<span class="note">Every random board mixes a song category, Christmas, Filipino and general trivia. Questions you’ve already played are saved for last.</span>
-      <details class="card catfilter" ${(setup.skip||[]).length?'open':''}><summary class="eyebrow" style="cursor:pointer">Categories in the mix: ${mixN()} of ${BANK.filter(b=>b.group!=='Birthday').length}${(setup.skip||[]).length?` · ${setup.skip.length} left out`:' · all included'}</summary>
+`<span class="note">Every random board mixes a song category, Christmas, Filipino and general trivia, plus one of the categories you’ve added. Questions you’ve already played are saved for last.</span>
+      <details class="card catfilter" ${(setup.skip||[]).length?'open':''}><summary class="eyebrow" style="cursor:pointer">Categories in the mix: ${mixN()} of ${BANK.length}${(setup.skip||[]).length?` · ${setup.skip.length} left out`:' · all included'}</summary>
         <span class="note">Everything is included by default. Tap a category to leave it out of the random draw; tap again to bring it back.${mixN()<5?' <b class="no">Keep at least 5 in the mix.</b>':''}</span>
-        ${grouped(b=>{const off=(setup.skip||[]).includes(b.name);return `<button class="${off?'off':'sel'}" data-act="skipcat" data-v="${esc(b.name)}" aria-pressed="${!off}">${off?'✕ ':'✓ '}${esc(b.name)}</button>`},true)}
+        ${grouped(b=>{const off=(setup.skip||[]).includes(b.name);return `<button class="${off?'off':'sel'}" data-act="skipcat" data-v="${esc(b.name)}" aria-pressed="${!off}">${off?'✕ ':'✓ '}${esc(b.name)}</button>`})}
         <div class="row"><button class="btn-sm" data-act="skip-none" ${(setup.skip||[]).length?'':'disabled'}>Include all</button><button class="btn-sm btn-ghost" data-act="skip-songs">Leave out song categories</button></div>
       </details>`}
-      <span class="note">${BANK.length} categories loaded. Add your own categories and questions in the questions.js file.</span>
+      <span class="note">${BANK.length} categories loaded. Add your own below.</span>
       <div class="row"><button class="btn-sm" data-act="ed-new">Write a whole game from scratch</button><button class="btn-sm" data-act="tuner">Song Tuner: set where each song’s clip starts</button></div>`
     :`${custom.length?`<div class="chips">${custom.map(c=>`<button class="chip ${setup.customId===c.id?'sel':''}" data-act="pickcustom" data-v="${esc(c.id)}">${esc(c.title)}</button>`).join('')}</div>
       <div class="row"><button class="btn-sm" data-act="ed-custom" ${setup.customId?'':'disabled'}>Edit this game</button><button class="btn-sm" data-act="ed-new">Write a new game</button></div>`
       :`<span class="note">No saved games yet. Write one from scratch, or start a game from the bank and tap “Edit questions” to save your own copy.</span><div><button class="btn-sm" data-act="ed-new">Write a game from scratch</button></div>`}`}
   </div>
-  ${setup.source==='bank'?bdayCardHTML():''}
+  ${setup.source==='bank'?bankCardHTML():''}
   <div class="card">
     <h2>2. Teams</h2>
     <span class="note">Each player starts on their own team when they join. In the lobby they can join someone else’s team, and you can move players or shuffle everyone.</span>
@@ -1284,7 +1372,7 @@ function setupHTML(){
   ${confirmNew?`<div class="confirm row"><span style="flex:1">This ends the game in progress. Start a new one?</span><button class="btn-sm" data-act="new-no">Keep playing</button><button class="btn-sm btn-bad" data-act="new-yes">Start new game</button></div>`:''}
   <div class="row"><button class="btn-ghost" data-act="go-role">Back</button><div class="spacer"></div>${S?'<button data-act="resume">Resume current game</button>':''}<button class="btn-gold" data-act="create" ${canCreate()?'':'disabled'}>Create game</button></div>`;
 }
-const mixN=()=>inMix().filter(b=>b.group!=='Birthday').length;
+const mixN=()=>inMix().length;
 function canCreate(){if(BANK.length<5&&setup.source==='bank')return false;if(setup.source==='custom')return !!custom.find(x=>x.id===setup.customId);if(setup.preset==='pick')return setup.pick.length===5;return mixN()>=5}
 
 function editorHTML(){
@@ -1401,20 +1489,20 @@ function hostHTML(){
   <div class="row">
     <button class="${allUsed?'btn-gold':''}" data-act="final">Final round</button>
     <button data-act="tv" aria-pressed="${S.tv}">${S.tv?'Hide answers: on':'Hide answers: off'}</button>
-    <button data-act="music" aria-pressed="${!!S.music}">${S.music?'Theme music: on':'Theme music: off'}</button>
+    <button data-act="music" aria-pressed="${!!S.music}">${S.music?'Background music: on':'Background music: off'}</button>
     <button data-act="autoplay" aria-pressed="${!!S.settings.autoplay}">${S.settings.autoplay?'Clip autoplay: on':'Clip autoplay: off'}</button>
     <button data-act="tmusic" aria-pressed="${S.tmusic!==false}">${S.tmusic!==false?'Timer music: on':'Timer music: off'}</button>
     <button data-act="sound" aria-pressed="${S.sound!==false}">${S.sound!==false?'Sounds: on':'Sounds: off'}</button>
     <span class="pill" id="audiowhere" title="Where music, sounds and song clips play">${audioWhere()}</span>
-    ${BDAY.name.trim()?`<button data-act="bday-party">🎂 Happy birthday, ${esc(BDAY.name.trim())}!</button>`:''}
-    <button data-act="ed-host">Edit questions</button>
+    <button data-act="bk-open">➕ Add questions & categories</button>
+    <button data-act="ed-host">Edit this board</button>
     <button data-act="tuner">Song Tuner</button>
     <div class="spacer"></div><button class="btn-ghost" data-act="go-setup">New game</button><button class="btn-bad" data-act="end-game">End game</button>
   </div>
   ${confirmEnd?endConfirmHTML():''}
   <div class="note">${S.tv?'Answers and hints are hidden on this screen until you reveal them. Use “Peek” to check privately.':'Answers show on this screen. If this screen is ever on the TV, turn on “Hide answers”.'}${S.dds.length?` ${S.dds.length===1?'A Daily Double is':'Two Daily Doubles are'} hidden on the board.`:''}</div>
   <details class="card"><summary class="eyebrow" style="cursor:pointer">Music & sounds</summary>
-    <span class="note">${displayOn()?'The TV board is connected, so music and sounds play there.':'No TV board is connected, so music and sounds play on this device.'} The theme plays on the board, and suspenseful timer music plays while the timer runs. The only sound effects are for correct and wrong answers.</span>
+    <span class="note">${displayOn()?'The TV board is connected, so music and sounds play there.':'No TV board is connected, so music and sounds play on this device.'} Background music plays on every screen, suspenseful timer music plays while the timer runs, and everything goes quiet for questions that need sound. The only sound effects are for correct and wrong answers.</span>
     ${displayOn()?'':musicControlsHTML()}</details>
   <div class="card" style="gap:6px"><div class="eyebrow">Players</div><div id="plist">${playersHTML()}</div></div>
   ${showLobby?`<div class="overlay" role="dialog" aria-label="Teams and join info"><div class="ov-in">${lobbyHTML(true)}</div></div>`:''}
@@ -1720,8 +1808,7 @@ document.addEventListener('click',e=>{
     case 'go-player':view='player';render();break;
     case 'go-display':ThemeSpot.prepare();audio();view='display';if(D.step==='live'&&D.code){PS=null;PSkey='';clientOpen(D.code,'display');keepAwake()}render();break;
     case 'src':setup.source=b.dataset.v;if(setup.source==='custom'&&!setup.customId&&custom[0])setup.customId=custom[0].id;saveSetup();render();break;
-    case 'bday-open':case 'bday-done':case 'bday-add':case 'bday-rm':case 'bday-copy':case 'bday-pasteopen':case 'bday-paste':bdayAct(a,b);break;
-    case 'bday-party':fire('bday');commit();break;
+    case 'bk-open':case 'bk-back':case 'bk-new':case 'bk-cat':case 'bk-lvl':case 'bk-save':case 'bk-edit':case 'bk-cancel':case 'bk-del':case 'bk-delcat':case 'bk-pick':case 'bk-copy':case 'bk-old':bankAct(a,b);break;
     case 'preset':setup.preset=b.dataset.v;saveSetup();render();break;
     case 'skipcat':{const n=b.dataset.v,k=setup.skip||(setup.skip=[]);const i=k.indexOf(n);if(i>=0)k.splice(i,1);else k.push(n);saveSetup();render();break}
     case 'skip-none':setup.skip=[];saveSetup();render();break;
@@ -1766,7 +1853,8 @@ document.addEventListener('click',e=>{
     case 'adj':S.teams[i].score+=+b.dataset.v;commit();break;
     case 'tv':S.tv=!S.tv;peek=false;commit();break;
     case 'sound':S.sound=S.sound===false;commit();break;
-    case 'music':S.music=!S.music;commit();break;
+    case 'music':S.music=!S.music;store.set('xjs.music',S.music);commit();break;
+    case 'music-pref':{const on=!musicOn();store.set('xjs.music',on);if(S){S.music=on;if(on)S.sound=true;saveHost()}render();break}
     case 'spot-cid':{const v=String(($('#spot-cid')||{}).value||cidDraft||'').trim();cidDraft='';if(!/^[a-z0-9]{32}$/i.test(v)){alertNote('That doesn’t look like a Client ID. It’s 32 letters and numbers.');return}SpotAuth.setCid(v);render();break}
     case 'spot-cid-clear':SpotAuth.setCid('');SpotAuth.unlink();render();break;
     case 'spot-copyuri':{try{navigator.clipboard.writeText(spotRedirect());alertNote('Copied.')}catch{}break}
@@ -1809,7 +1897,7 @@ document.addEventListener('click',e=>{
     case 't-reset':resetTimer(false);commit();break;
     case 'swap':{if(curClue()?.m)clipCmd('stop');const c=S.cur,cat=S.game.cats[c.c],d=(S.game.levels||LEVELS.all)[c.r],curQ=curClue().q;let pool=[];const onBoard=new Set(cat.clues.map(x=>x.q+'|'+x.a));
       const b0=cat.bank&&BANK.find(x=>x.id===cat.bank);if(b0)for(let dist=0;dist<2&&!pool.length;dist++)pool=b0.q.filter(q=>Math.abs(q[0]-d)===dist&&!onBoard.has(q[1]+'|'+q[2])).map(q=>({x:q,from:null}));
-      if(!pool.length)BANK.forEach(bk=>bk.id!=='birthday'&&!SONGY(bk)&&bk.q.forEach(q=>{if(q[0]===d&&q[1]!==curQ)pool.push({x:q,from:bk.name})}));
+      if(!pool.length)BANK.forEach(bk=>!SONGY(bk)&&bk.q.forEach(q=>{if(q[0]===d&&q[1]!==curQ)pool.push({x:q,from:bk.name})}));
       const pk=rnd(pool);const nc=mkClue(pk.x);if(pk.from&&pk.from!==cat.name)nc.from=pk.from;cat.clues[c.r]=nc;S.hint=false;newEpoch();S.scored={};resetTimer(S.settings.autoTimer);if(nc.m&&S.settings.autoplay)clipCmd('play');commit();break}
     case 'buzz-open':S.buzzOpen=true;commit();break;
     case 'buzz-close':S.buzzOpen=false;commit();break;
@@ -1859,7 +1947,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(d.bd){bdayInput(t);return}
+  if(d.bk){bankInput(t);return}
   if(d.cid!==undefined){cidDraft=t.value;return}
   if(d.vol&&S){S.vol=Object.assign({},VOL_DEF,S.vol,{[d.vol]:+t.value});store.set('xjs.vols',S.vol);applyVolumes();saveHost();broadcastSoon();document.querySelectorAll(`[data-volv="${d.vol}"]`).forEach(x=>x.textContent=Math.round(+t.value*100)+'%');return}
   if(d.bind==='ddWager'){S.ddWager=t.value;S.ddBy='';saveHost();broadcastSoon()}
@@ -1878,7 +1966,6 @@ document.addEventListener('change',e=>{
   const d=e.target.dataset;
   if(d.songpos!==undefined&&S){songDrag=false;renderHeld=false;clipCmd('full',+e.target.value);commit();return}
   if(d.music==='file'){const f=e.target.files&&e.target.files[0];if(f){Music.file(f);render()}return}
-  if(d.bdayon!==undefined){BDAY.on=e.target.checked;saveBday();render();return}
   if(d.opt){setup.settings[d.opt]=e.target.checked;saveSetup();render()}
   if(d.rename!==undefined&&S){if(!renameTeam(d.rename,e.target.value)){e.target.value='';e.target.placeholder='That name is taken'}commit();return}
   if(d.mv!==undefined&&S){const pid=d.mv,v=e.target.value;if(!S.members[pid])return;
@@ -1888,7 +1975,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   const id=e.target.id;if(e.key!=='Enter')return;
-  const map={'p-code':'p-join','p-name':'p-join','d-code':'d-code','newteam':'add-team','p-newteam':'p-create'};
+  const map={'bk-name':'bk-new','bk-a':'bk-save','bk-h':'bk-save','bk-x':'bk-save','p-code':'p-join','p-name':'p-join','d-code':'d-code','newteam':'add-team','p-newteam':'p-create'};
   if(map[id]){e.preventDefault();$(`[data-act="${map[id]}"]`)?.click()}
   else if(id&&id.startsWith('an-')){e.preventDefault();$(`[data-act="add-name"][data-id="${id.slice(3)}"]`)?.click()}
 });
@@ -1897,7 +1984,7 @@ if(view==='role'&&D.step==='live'&&D.code&&!S){/* wait for a tap; avoid auto-joi
 /* a scanned QR code or shared link always opens that game, even if this phone was in another game before */
 function handleHash(){
   const h=(location.hash||'').replace('#','').toUpperCase();if(!/^[A-Z]{4}$/.test(h))return false;
-  if(view==='host'||view==='display'||view==='setup'||view==='editor'||view==='birthday')return false;
+  if(view==='host'||view==='display'||view==='setup'||view==='editor'||view==='bank')return false;
   if(view==='player'&&P.step!=='code'&&P.code===h&&net!=='off')return true;
   netClose();PS=null;PSkey='';ended=false;P.code=h;view='player';
   if(short(P.name,20)){P.step='in';savePlayer();clientOpen(h,'player')}else{P.step='code';savePlayer()}
@@ -1917,6 +2004,7 @@ render();
     for(const k of f){k.y+=k.v*dt*1.6;if(k.y>1.02){k.y=-.02;k.x=Math.random()}cx.beginPath();cx.arc((k.x+Math.sin(t/2400+k.p)*.012)*cv.width,k.y*cv.height,k.r,0,7);cx.fill()}};
   requestAnimationFrame(step)})();
 /* remembered theme file, and the Spotify theme player loaded ahead of time */
+setTimeout(()=>{if(view==='role'||view==='setup'||view==='host')Sync.start()},600);
 restoreThemeFile();setTimeout(()=>{if(view==='host'||view==='display'||view==='setup')ThemeSpot.prepare()},300);
 </script>
 </body>

@@ -17,15 +17,16 @@ A free Christmas party quiz game for everyone. The host runs it from a tablet or
 
 **Difficulty:** every category goes from **100** (easiest) to **500** (hardest).
 
-## The birthday category
+## Add questions and categories in the game
 
-On the setup screen, tap **Add questions** under **🎂 Birthday category**. Type the birthday person's name and at least one question for each value, 100 to 500.
+On the setup screen or the host screen, tap **➕ Add questions**.
 
-- Everything saves on that device as you type. It isn't uploaded, so the birthday person can't find it in this repo.
-- Once all five values have a question, the category goes on every random board. The switch on the setup screen turns it off.
-- Add several questions to the same value and the game picks one at random.
-- Hosting on another device? Use **Copy my questions**, send the text to yourself, and use **Paste questions here** on the other device.
-- During the game, the host has a **🎂 Happy birthday** button that plays the tune and drops confetti on every screen.
+- **New category:** type a name, tap **Create**, and write questions. It joins the game once it has a question for every value, 100 to 500. Random boards always include one of these categories.
+- **Existing category:** pick any category that doesn't use music and add questions to it.
+- **Reuse questions:** open **Add questions from other categories** inside a category and tap **Add**.
+- **Everyone gets them:** additions, edits and deletions reach every open copy of the game within a few seconds, and anyone who opens it later gets them too. New questions are used from the next board you create. A board already in play doesn't change.
+
+How sharing works: each device keeps a full copy, and the copies are passed along through two free public message relays (EMQX and HiveMQ), with no account. Anyone with the game link can add, edit or delete these questions, and they aren't private. The relays don't promise to keep messages forever. If one loses them, the next device that opens the game with a copy puts them back. For questions you never want to lose, add them to `questions.js`.
 
 ## Categories
 
@@ -34,7 +35,7 @@ On the setup screen, tap **Add questions** under **🎂 Birthday category**. Typ
 - **Filipino:** Pinoy Food, Proud to Be Pinoy, Paskong Pinoy, Tagalog 101
 - **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Music Mix, Tech & Internet, Rhyme Time, Emoji Movies, Story Time, The Human Body
 
-A random board has one song category, one Christmas, one Filipino and two general. With the birthday category on, it has the birthday category, one song, one Filipino, one general, and either a Christmas or a second general category. To choose all five yourself, tap **Pick my own categories**.
+A random board has one song category, one Christmas, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
 
 The game remembers which questions this device has used and saves them for last, so a second game on the same night is different.
 
@@ -94,7 +95,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ### Music and sounds
 
-- **Theme music:** the Jeopardy theme song from Spotify plays on a loop in the lobby and on the board between questions, starting the moment you create a game. It goes quiet while a question is open and starts from the top when it comes back. The host turns it on or off with the **Theme music** button.
+- **Background music:** plays from the setup screen on: in the lobby, on the board and during questions. While a timer runs, suspenseful timer music takes over. Everything goes quiet when a question needs sound, like the song categories. The game has its own original tune, so music plays with no login. When Spotify is logged in on the screen that plays the sound, the Jeopardy theme from Spotify takes over. Turn it off with the **Background music** button.
 - **Spotify card (host only):** the host's lobby (and **Music & sounds**) has a Spotify card that only the host sees. Players and the TV never see it.
 - **Spotify Premium link (recommended, needs Spotify Premium):** log in once on the host device and the TV board plays the whole theme on repeat through your account, with no login needed on the TV.
   - One-time setup on the host device: go to developer.spotify.com/dashboard, tap **Create app**, paste the **Redirect URI** the card shows (for example `https://<githubusername>.github.io/Christmas_Jeopardy_Showdown/`), check **Web API** and **Web Playback SDK**, save, then copy the app's **Client ID** into the card. Then tap **Log in with Spotify**.
