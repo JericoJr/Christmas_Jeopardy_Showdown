@@ -1040,47 +1040,65 @@ const peerOpts=()=>({config:{iceServers:[...Relay.servers(),...OPEN_RELAY,...BAS
 let relayMsg='';
 /* ---------- networking (PeerJS: the host's device is the game server) ---------- */
 let connectingSince=0;let peer=null,net='off',conns=new Map(),hconn=null,netCode='',retryT=null,lastState=0,hostTries=0;
-function netClose(){sentPv=null;clearTimeout(retryT);try{hconn&&hconn.close()}catch{}hconn=null;conns.forEach((_,c)=>{try{c.close()}catch{}});conns.clear();try{peer&&peer.destroy()}catch{}peer=null;net='off'}
+/* The PeerJS server only introduces devices to each other. Once the board or a phone is linked, updates go straight to it,
+   so losing that server must never stop updates or drop those links: the peer is kept and quietly reconnects. */
+let rejoinT=null,dialT=null,dialFails=0;
+function netClose(){sentPv=null;clearTimeout(retryT);clearTimeout(rejoinT);clearTimeout(dialT);const h=hconn,p=peer,cs=[...conns.keys()];hconn=null;peer=null;conns.clear();net='off';
+  try{h&&h.close()}catch{}cs.forEach(c=>{try{c.close()}catch{}});try{p&&p.destroy()}catch{}}
+/* get back on the PeerJS server without touching open links; reopen=start over, only for a peer that never got online */
+function rejoin(p,ms,reopen){clearTimeout(rejoinT);rejoinT=setTimeout(()=>{if(p!==peer)return;if(p.destroyed){reopen();return}if(p.disconnected){try{p.reconnect()}catch{}}},ms)}
+const LOST=['network','server-error','socket-error','socket-closed'];
 function hostOpen(fresh){
   if(!window.Peer){net='nolib';updateConn();return}
   netClose();netCode=S.code;net='connecting';updateConn();
-  peer=new Peer(PREFIX+S.code.toLowerCase(),peerOpts());
-  peer.on('open',()=>{net='live';hostTries=0;updateConn()});
-  peer.on('connection',c=>{
-    c.on('open',()=>{conns.set(c,{role:null,pid:null});sendTo(c)});
+  const p=peer=new Peer(PREFIX+S.code.toLowerCase(),peerOpts()),again=()=>{if(S)hostOpen(false)};
+  p.on('open',()=>{if(p!==peer)return;net='live';hostTries=0;updateConn();broadcast()});
+  p.on('connection',c=>{
+    c.on('open',()=>{if(p!==peer)return;conns.set(c,{role:null,pid:null});sendTo(c)});
     c.on('data',d=>onMsg(c,d));
-    c.on('close',()=>{conns.delete(c);netChanged()});
+    c.on('close',()=>{if(conns.delete(c))netChanged()});
     c.on('error',()=>{});
   });
-  peer.on('disconnected',()=>{net='connecting';updateConn();setTimeout(()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch{}},1500)});
-  peer.on('error',e=>{
+  p.on('disconnected',()=>{if(p!==peer)return;if(net!=='waiting')net='connecting';updateConn();rejoin(p,1500,again)});
+  p.on('error',e=>{if(p!==peer)return;
     if(e.type==='unavailable-id'){
-      if(fresh&&S.phase==='lobby'&&!Object.keys(S.members).length){S.code=newCode();saveHost();hostOpen(true);render();return}
-      net='waiting';updateConn();if(hostTries++<20){clearTimeout(retryT);retryT=setTimeout(()=>hostOpen(false),3000)}return}
-    if(['network','server-error','socket-error','socket-closed'].includes(e.type)){net='connecting';updateConn();clearTimeout(retryT);retryT=setTimeout(()=>hostOpen(false),3000)}
+      if(fresh&&S.phase==='lobby'&&!Object.keys(S.members).length&&!conns.size){S.code=newCode();saveHost();hostOpen(true);render();return}
+      net='waiting';updateConn();rejoin(p,hostTries++<20?3000:8000,again);return}
+    if(LOST.includes(e.type)){net='connecting';updateConn();rejoin(p,3000,again)}
   });
 }
 function clientOpen(code,role){
   if(!window.Peer){net='nolib';updateConn();return}
-  netClose();netCode=code;net='connecting';updateConn();connectingSince=Date.now();
-  peer=new Peer(peerOpts());
-  peer.on('open',dial);
-  peer.on('disconnected',()=>{setTimeout(()=>{try{peer&&!peer.destroyed&&peer.reconnect()}catch{}},1500)});
-  peer.on('error',e=>{
-    if(e.type==='peer-unavailable'){net='nogame';updateConn();retry(3000);return}
-    if(['network','server-error','socket-error','socket-closed'].includes(e.type)){net='connecting';updateConn();clearTimeout(retryT);retryT=setTimeout(()=>clientOpen(netCode,role),3000)}
+  netClose();netCode=code;net='connecting';updateConn();connectingSince=Date.now();dialFails=0;
+  const p=peer=new Peer(peerOpts()),again=()=>clientOpen(netCode,role);
+  p.on('open',dial);
+  p.on('disconnected',()=>{if(p===peer)rejoin(p,1500,again)});
+  p.on('error',e=>{if(p!==peer)return;
+    if(e.type==='peer-unavailable'){if(hconn)return;clearTimeout(dialT);net='nogame';updateConn();retry(3000);return}
+    if(LOST.includes(e.type)){if(!hconn){net='connecting';updateConn()}rejoin(p,3000,again)}
   });
   function dial(){
-    if(!peer||peer.destroyed||hconn)return;
-    const c=peer.connect(PREFIX+netCode.toLowerCase(),{reliable:true});
-    c.on('open',()=>{hconn=c;net='live';lastState=Date.now();hello();updateConn()});
-    c.on('data',d=>{if(d&&d.t==='ended'){onEnded();return}if(d&&d.t==='spottoken'&&view==='display'){if(d.a)SpotSDK.setToken(d.a);else{SpotSDK.stopAll();themeSourceChanged()}return}if(d&&d.t==='state'){lastState=Date.now();applyState(d.s)}});
-    c.on('close',()=>{if(hconn===c){hconn=null;net='connecting';updateConn();retry(2000)}});
+    if(p!==peer||p.destroyed||hconn)return;
+    const c=p.connect(PREFIX+netCode.toLowerCase(),{reliable:true});if(!c){retry(2000);return}
+    /* a link that never finishes opening is dropped and tried again */
+    clearTimeout(dialT);dialT=setTimeout(()=>{if(p!==peer||hconn)return;try{c.close()}catch{}if(++dialFails>=3)again();else retry(300)},12000);
+    c.on('open',()=>{if(p!==peer||hconn){try{c.close()}catch{}return}clearTimeout(dialT);clearTimeout(retryT);dialFails=0;hconn=c;net='live';lastState=Date.now();hello();updateConn()});
+    c.on('data',d=>{if(hconn!==c)return;if(d&&d.t==='ended'){onEnded();return}if(d&&d.t==='spottoken'&&view==='display'){if(d.a)SpotSDK.setToken(d.a);else{SpotSDK.stopAll();themeSourceChanged()}return}if(d&&d.t==='state'){lastState=Date.now();applyState(d.s)}});
+    c.on('close',()=>{if(hconn===c){hconn=null;net='connecting';updateConn();retry(300)}});
     c.on('error',()=>{});
   }
-  function retry(ms){clearTimeout(retryT);retryT=setTimeout(()=>{if(peer&&!peer.destroyed&&!hconn){if(peer.disconnected){try{peer.reconnect()}catch{}}else dial()}},ms)}
+  function retry(ms){clearTimeout(retryT);retryT=setTimeout(()=>{if(p!==peer||p.destroyed||hconn)return;if(p.disconnected)rejoin(p,0,again);else dial()},ms)}
 }
-setInterval(()=>{if(watching()&&hconn&&Date.now()-lastState>15000){try{hconn.close()}catch{}}},5000);
+/* board and phones: the host sends the game every 2 seconds, so silence means the link is dead; drop it and dial again */
+setInterval(()=>{if(watching()&&hconn&&Date.now()-lastState>9000){const c=hconn;try{c.close()}catch{}}},1000);
+setInterval(()=>{if(watching())send({t:'ping'})},4000);
+/* host: forget links that went silent (a replaced or closed board). Skipped right after this device was asleep */
+let sweepAt=Date.now();
+setInterval(()=>{const now=Date.now(),slept=now-sweepAt>9000;sweepAt=now;if(view!=='host'||!S)return;let gone=false;
+  conns.forEach((v,c)=>{if(!v.at)return;if(slept){v.at=now;return}if(now-v.at>20000){conns.delete(c);gone=true;try{c.close()}catch{}}});if(gone)netChanged()},4000);
+/* coming back to this screen, or back online: catch up right away */
+function netWake(){if(document.hidden)return;if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch{}}if(view==='host'&&S)broadcast()}
+document.addEventListener('visibilitychange',netWake);window.addEventListener('online',netWake);window.addEventListener('pageshow',netWake);
 /* ending a game sends everyone back to the start */
 function sendEnded(){conns.forEach((_,c)=>{try{c.open&&c.send({t:'ended'})}catch{}})}
 function endGame(){sendEnded();const p0=peer;peer=null;clearTimeout(retryT);setTimeout(()=>{try{p0&&p0.destroy()}catch{}},800);conns=new Map();net='off';netCode='';
@@ -1091,14 +1109,18 @@ function endConfirmHTML(){return `<div class="confirm row"><span style="flex:1">
 const endedNote=()=>ended?'<div class="card status">The host ended the game. Thanks for playing!</div>':'';
 function send(m){try{hconn&&hconn.open&&hconn.send(m)}catch{}}
 function hello(){if(view==='display')send({t:'hello',role:'display'});else send({t:'hello',role:'player',pid:P.pid,name:P.name})}
-function sendTo(c){try{c.open&&c.send({t:'state',s:publicState()})}catch{}}
-function broadcast(){if(!S||net!=='live')return;const m={t:'state',s:publicState()};conns.forEach((_,c)=>{try{c.open&&c.send(m)}catch{}})}
+/* every message is the whole game, so on a slow link only the newest one matters: never let old ones pile up */
+const linkBusy=c=>{const dc=c.dataChannel;return (c.bufferSize||0)>0||!!(dc&&dc.bufferedAmount>65536)};
+function sendState(c,m){const v=conns.get(c);if(!c.open)return;if(linkBusy(c)){if(v)v.due=true;return}if(v)v.due=false;try{c.send(m)}catch{if(v)v.due=true}}
+function sendTo(c){if(S)sendState(c,{t:'state',s:publicState()})}
+function broadcast(){if(!S||!conns.size)return;const m={t:'state',s:publicState()};conns.forEach((_,c)=>sendState(c,m))}
+setInterval(()=>{conns.forEach((v,c)=>{if(v.due)sendTo(c)})},150);
 let bT=null;function broadcastSoon(){clearTimeout(bT);bT=setTimeout(broadcast,120)}
-setInterval(()=>{if(view==='host'&&S)broadcast()},4000);
+setInterval(()=>{if(S)broadcast()},2000);
 function connHTML(){
   const lbl={off:'Offline',nolib:'Can’t load the connection library',connecting:'Connecting…',waiting:'Reclaiming game code…',nogame:'Game not found yet',live:'Connected'};
-  if(view==='host'&&S){const n=onlinePids().length,tv=[...conns.values()].filter(v=>v.role==='display').length;
-    return `<span class="pill"><span class="dot ${net==='live'?'live':''}"></span>${net==='live'?`${byTeams()&&!n?'Ready':`${n} player${n===1?'':'s'} online`}${tv?' · TV board on':''}`:lbl[net]}</span>`}
+  if(view==='host'&&S){const up=net==='live'||conns.size>0,n=onlinePids().length,tv=[...conns.values()].filter(v=>v.role==='display').length;
+    return `<span class="pill"><span class="dot ${up?'live':''}"></span>${up?`${byTeams()&&!n?'Ready':`${n} player${n===1?'':'s'} online`}${tv?' · TV board on':''}`:lbl[net]}</span>`}
   if(watching())return `<span class="pill"><span class="dot ${net==='live'?'live':''}"></span>${lbl[net]||''}</span>`;
   return '';
 }
@@ -1157,7 +1179,7 @@ function routeAudio(){if(view!=='host'||!S)return;const now=displayOn();if(now==
 function netChanged(){if(!S)return;if(!displayOn())S.tvSdk='';setTimeout(()=>shareSpotToken(false),0);pruneTeams();syncNames();routeAudio();hostAudio();saveHost();broadcastSoon();refreshParts();updateConn()}
 function onMsg(c,m){
   if(!S||!m||typeof m!=='object')return;
-  const info=conns.get(c);if(!info)return;
+  const info=conns.get(c);if(!info)return;info.at=Date.now();if(m.t==='ping')return;
   if(info.role==='display'&&m.t==='tvsize'){if(TV_SIZES.includes(+m.v)){S.tvSize=+m.v;saveHost();render()}return}
   if(info.role==='display'&&m.t==='spotsdk'){S.tvSdk=String(m.st||'');render();return}
   if(info.role==='display'&&m.t==='spotstat'){S.tvSpot=!!m.pv;render();return}
@@ -1310,7 +1332,8 @@ function applyState(st){
     if(newEp)pDraft.ans='';
   }
   const a=document.activeElement;const keep=a&&['p-ans','p-wager','p-fans','p-name','p-newteam','p-rename','p-myname'].includes(a.id)&&!newEp?a.id:null;
-  render();if(keep){const el=$('#'+keep);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}}
+  try{render()}catch(e){PSkey='';console.error(e);return}/* a failed draw is tried again with the next update */
+  if(keep){const el=$('#'+keep);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}}
 }
 
 /* ---------- render ---------- */
@@ -1321,7 +1344,7 @@ function render(){
   try{const de=document.documentElement;de.classList.toggle('tvhtml',view==='display');de.classList.toggle('tvfithtml',view==='display'&&document.body.classList.contains('tvfit'))}catch{}applyTvSize();
   document.body.classList.toggle('tuning',view==='tuner');if(view!=='tuner')Tuner.close();
   if(spotDone){$('#app').innerHTML=spotDoneHTML();return}
-  if(view==='display'&&document.activeElement&&document.activeElement.id==='spot-cid'){renderHeld=true;return}
+  if(view==='display'&&document.activeElement&&document.activeElement.id==='spot-cid'&&(!PS||PS.ph==='lobby')){renderHeld=true;return}
   $('#app').innerHTML=view==='tuner'?tunerHTML():view==='role'?roleHTML():view==='setup'?setupHTML():view==='bank'?bankHTML():view==='editor'?editorHTML():view==='host'?hostHTML():view==='display'?displayHTML():playerHTML();
   if(view==='host'&&S&&(S.phase==='lobby'||showLobby))drawQR(joinLink(S.code),200);
   if(view==='display'&&PS&&PS.ph==='lobby')drawQR(joinLink(PS.code),260);
