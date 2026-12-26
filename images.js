@@ -35,6 +35,10 @@
     'thailand':flag(bands([['#a51931',1],['#f4f5f8',1],['#2d2a4a',2],['#f4f5f8',1],['#a51931',1]])),
     'colombia':flag(bands([['#fcd116',2],['#003893',1],['#ce1126',1]])),
     'estonia':flag(bands([['#0072ce',1],['#000000',1],['#ffffff',1]])),
+    'armenia':flag(bands([['#d90012',1],['#0033a0',1],['#f2a800',1]])),
+    'gabon':flag(bands([['#009e60',1],['#fcd116',1],['#3a75c4',1]])),
+    'sierra-leone':flag(bands([['#1eb53a',1],['#ffffff',1],['#0072c6',1]])),
+    'latvia':flag(bands([['#9e3039',2],['#ffffff',1],['#9e3039',2]])),
     'mauritius':flag(bands([['#ea2839',1],['#1a206d',1],['#ffd500',1],['#00a551',1]]))
   };
 })();

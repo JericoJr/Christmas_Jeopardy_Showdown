@@ -10,12 +10,16 @@ A free Christmas party quiz game for everyone. The host runs it from a tablet or
 
 ## Running a game
 
-1. **Host:** open the site, tap **Host a game**, choose your rules, then tap **Create game**.
+1. **Host:** open the site, tap **Host a game**, pick **👥 Teams** or **📱 Phones**, choose your questions and rules, then tap **Create game**.
 2. **TV board:** on the laptop connected to the TV, open the site, tap **Show the board** and enter the 4-letter code.
-3. **Players:** scan the QR code with any phone. A name is optional. Playing without phones? Choose **Teams (no phones)** instead.
+3. **Players:** scan the QR code with any phone. A name is optional. Playing without phones? Choose **👥 Teams** instead and skip this step.
 4. The host taps **Start the game**, and **End game** when you're done.
 
-**Difficulty:** every category goes from **100** (easiest) to **500** (hardest).
+**Difficulty:** every category goes from **100** (easy) to **500** (hardest). The 400s and 500s are meant to be tough.
+
+**Flip card:** each clue is a card with the answer on the back. Tap the card or **🔄 Flip to the answer**, and flip it back and forth as often as you like. The TV and phones flip with the host. The host's private answer shows under the card until the first flip.
+
+**Right and wrong:** the card turns green with the team's name for a correct answer, and flashes red for a wrong one. Back on the board, the opened door stays green with a ✓ if someone got it, or red with a ✗ if every try missed.
 
 ## Add questions and categories in the game
 
@@ -46,6 +50,10 @@ Added questions are kept in **`added.json`** in this repo, and everyone who open
 
 A random board has one song category, one Christmas or Faith category, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
 
+### Templates
+
+Tap **Pick my own categories**, choose 1 to 5 categories, type a name and tap **Save template**. Use it any time from **⭐ My templates**. If a template has fewer than 5 categories, random ones fill the rest. You can also save the board you're playing from the host screen. Templates are saved on that device only. Each new game still draws different questions.
+
 The game remembers which questions this device has used and saves them for last, so a second game on the same night is different.
 
 ### Song categories
@@ -64,10 +72,10 @@ Open `questions.js` on GitHub, click the ✏️ pencil, make your changes and cl
 
 ### Teams
 
-Choose **Play by** on the setup screen or in the lobby. You can switch any time before the game starts.
+Choose how you're playing at the top of the setup screen. You can switch in the lobby any time before the game starts.
 
-- **Teams (no phones):** you get two teams to start. Tap **＋1 team** for more, and name them if you like. Nobody needs a phone or a name: teams say their answers and the host picks clues and scores. A phone can still join and pick one of the teams.
-- **Players:** people join on their phones, or the host adds them with **＋ Player**. Everyone who joins starts on their own team and can move to another one. Names are optional; anyone without one is Player 1, Player 2 and so on.
+- **👥 Teams:** no phones. Add your teams right on the setup screen and name them if you like. Teams say their answers, and the host picks clues and scores. The names are remembered for your next game.
+- **📱 Phones:** people join on their phones, or the host adds them with **＋ Player**. Everyone who joins starts on their own team and can move to another one. Names are optional; anyone without one is Player 1, Player 2 and so on.
 
 Teams can have any number of players. When there are players, the lobby has:
 
