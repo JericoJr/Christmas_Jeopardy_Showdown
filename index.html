@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612261900-c1"></script>
-<script src="questions.js?v=202612261900-c1"></script>
+<script src="images.js?v=202612261930-g1"></script>
+<script src="questions.js?v=202612261930-g1"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -255,7 +255,7 @@ body.tuning{padding-bottom:62vh}
 .stickbar{position:sticky;bottom:0;z-index:3;background:rgba(8,28,23,.97);border-top:1px solid var(--line);margin:0 -8px;padding:10px 8px max(10px,env(safe-area-inset-bottom,0px));border-radius:12px 12px 0 0}
 .hosttop{gap:8px 10px}.hosttop h1{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,3vw,30px);line-height:1.1}
 /* host board: sized to the screen so every clue fits without scrolling */
-.hostboard .tile{aspect-ratio:auto;height:clamp(44px,calc((100vh - 400px)/5),104px);font-size:clamp(18px,min(4.4vw,5vh),46px)}
+.hostboard .tile{aspect-ratio:auto;height:clamp(44px,calc((100vh - 440px)/5),104px);font-size:clamp(18px,min(4.4vw,5vh),46px)}
 .hostboard .cat{min-height:46px}.hostboard .board{padding-top:24px}
 .hostboard~.scores .team{padding:8px 10px}.hostboard~.scores .sc{font-size:24px}
 .wrap:has(.hostboard){gap:10px}
@@ -320,6 +320,8 @@ body.tvfit .face .verdict{font-size:clamp(18px,4.5vh,52px)}
 @keyframes tileno{0%,40%,100%{transform:translateX(0)}8%,24%{transform:translateX(-8px)}16%,32%{transform:translateX(8px)}0%{box-shadow:0 0 0 0 rgba(255,132,120,.95)}100%{box-shadow:0 0 0 34px rgba(255,132,120,0)}}
 .tile.pop{z-index:2}
 /* game code, first thing in the lobby and in the host's header */
+.guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--snow);color:var(--pine);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.35}.guide .gt{flex:1;min-width:220px}.guide .gk{font-family:var(--f-display);font-size:18px;background:var(--pine);color:var(--gold);border-radius:8px;padding:4px 10px}.guide .btn-ghost{color:var(--pine);border-color:rgba(18,51,43,.4)}
+.btn-pass{background:#8fd3f4;color:#06283a;border-color:#8fd3f4;font-weight:800}.quickbar button{overflow:hidden;text-overflow:ellipsis}
 .tvsnd{background:#4a1d14;border:1px solid var(--bad);border-radius:12px;padding:10px 14px}
 #unlock{position:fixed;left:50%;bottom:calc(6vh + 120px);transform:translateX(-50%);z-index:50;width:min(460px,92vw);background:var(--stage2);border:2px solid var(--gold);border-radius:16px;padding:18px 20px 20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #unlock b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--gold)}#unlock.small{bottom:5vh;pointer-events:none}
@@ -639,7 +641,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612261900-c1';
+const APP_VERSION='202612261930-g1';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -850,11 +852,13 @@ const ThemeSpot={ctl:null,want:false,made:false,played:false,ok:false,pos:0,dur:
     /* jump back while the song is still playing (about a third of a second before the end): a jump made mid-song keeps playing,
        while letting it reach the very end makes Spotify stop */
     if(playing){const left=(this.preview&&this.endAt?Math.min(dur,this.endAt*1000):dur)-pos;
-      if(left<=LOOP_EARLY){this.loop()}else this.loopT=setTimeout(()=>{if(this.want)this.loop()},Math.max(0,left-LOOP_EARLY))}
+      if(left<=LOOP_EARLY||pos>=dur-150){this.loop()}else this.loopT=setTimeout(()=>{if(this.want)this.loop()},Math.max(0,left-LOOP_EARLY))}
     /* the song finished on its own (stopped at the very end, or Spotify reset it to 0:00 after the end) */
     else if(d.isPaused&&this.played&&dur&&(pos>=dur-1500||(pos===0&&this.lastPos>=dur-3000)))this.loop(true);
     if(dur)this.lastPos=pos},
-  loop(stopped){this.loopedAt=Date.now();try{this.ctl.seek(0);if(stopped)this.ctl.resume?this.ctl.resume():this.ctl.play()}catch{}},
+  /* Spotify sits at the very end without saying it stopped, so jump back a moment early, and press play again if that came too late */
+  loop(){if(Date.now()-(this.loopedAt||0)<400)return;this.loopedAt=Date.now();clearTimeout(this.loopT);clearTimeout(this.loopC);try{this.ctl.seek(0)}catch{}
+    this.loopC=setTimeout(()=>{if(this.want&&this.ctl&&(this.lastPaused||this.pos>=this.dur-3))try{this.ctl.seek(0);this.ctl.play()}catch{}},350)},
   /* watchdog: the theme should be playing but Spotify has it paused (it stopped at the end, or after a jump) -> start it again */
   watch(){if(!this.want||!this.ctl||(this.preview&&fullOnlyNow())||document.hidden&&this.lastPaused===false&&Date.now()-(this.lastUpd||0)<15000)return;
     /* Spotify sometimes goes quiet without saying it stopped, so go by when it last reported playing */
@@ -1139,7 +1143,8 @@ setInterval(()=>{updateSoundWarn();if(view==='host'&&S&&S.clip){const el=$('#cli
 function runClip(act,m,at,full){if(act==='full'){const fm=full?{spotify:full}:m;fm&&Clip.playFull(fm,at)}else if(act==='play'){m&&Clip.play(m)}else if(act==='pause')Clip.pause();else if(act==='resume')Clip.resume();else Clip.stop()}
 function hostCue(){if(view!=='host'||!S||tvOut()||S.phase!=='clue')return;const cl=curClue(),id=cl&&cl.m&&cl.m.spotify;if(id&&!Clip.playing)Spot.cue(id,cl.m.start)}
 function hostClip(){hostCue();if(view!=='host'||!S||!S.clip)return;if(S.clip.n===hostClipN)return;hostClipN=S.clip.n;if(tvOut()||S.sound===false){Clip.stop();return}const cl=curClue();runClip(S.clip.act,cl&&cl.m,S.clip.at,cl&&cl.full)}
-function clipCmd(act,at){const now=Date.now(),cl=curClue(),len=Math.min(20,Math.max(2,+(cl&&cl.m&&cl.m.length)||10))*1000,c=S.clip||{};
+function clipCmd(act,at){clipDo(act,at);if(S.clip&&(act==='play'||act==='full'))S.clip.ep=S.epoch}
+function clipDo(act,at){const now=Date.now(),cl=curClue(),len=Math.min(20,Math.max(2,+(cl&&cl.m&&cl.m.length)||10))*1000,c=S.clip||{};
   let end=c.end||0,left=c.left||0,full=!!c.full;
   if(act==='full'){S.clip={n:(c.n||0)+1,act:'full',at:Math.max(0,+at||0),full:true,end:0,left:0,ts:now};S.spos={pos:+at||0,dur:S.spos?.dur||0,paused:false,at:now};return}
   if(act==='play'){end=now+len+(cl&&cl.m&&cl.m.spotify?1200:0);left=0}
@@ -1640,12 +1645,12 @@ function setupHTML(){
   <details class="card spotcard spotdd" id="dd-how" ${ddOpen['dd-how']?'open':''}><summary><span class="spotsum"><h2>3. Rules</h2><span class="muted" style="font-weight:400">${st.rules==='order'?'Team Order':'Classic Jeopardy'} · ${st.mode==='buzz'?'buzz in':'teams take turns'} · ${st.timer}s timer · ${st.dd?st.dd+' Daily Double'+(st.dd>1?'s':''):'no Daily Doubles'}</span></span><span class="spotchev" aria-hidden="true">▾</span></summary><div class="col" style="gap:12px;margin-top:10px">
     <div class="opt"><span class="lbl">Difficulty</span><span class="note">Every game uses the same scale: <b>100</b> is easy, <b>300</b> takes some thought, and <b>400</b> and <b>500</b> are tough.</span></div>
     <div class="opt"><span class="lbl">Game style</span>${segHTML('rules',[['classic','Classic Jeopardy'],['order','Team Order']])}
-      <span class="note">${st.rules==='order'?'<b>Team Order:</b> teams take turns picking in order, no matter who answers. If a team misses, you can pass the question once. Wrong answers only lose points if you turn that on below.':'<b>Classic Jeopardy:</b> the real show’s rules. Right answers earn the points and that team picks next, even if the question was passed to them. Any team that answers wrong loses the points, and the question moves to the next team. Passing costs nothing. Each team gets one try. If every team misses or passes, the answer shows, no one earns the points, and the next team in order picks.'}</span></div>
+      <span class="note">${st.rules==='order'?'<b>Team Order:</b> teams take turns picking in order, no matter who answers. If a team misses, you can pass the question once. Wrong answers only lose points if you turn that on below.':'<b>Classic Jeopardy:</b> the real show’s rules. Right answers earn the points and that team picks next, even if the question was passed to them. If a team can’t get it, tap Pass: no points lost, and the next team tries. Only the last team to try can be marked Wrong and lose the points. Each team gets one try. If every team misses or passes, the answer shows, no one earns the points, and the next team in order picks.'}</span></div>
     <div class="opt"><span class="lbl">Who answers first</span>${segHTML('mode',[['turns','Teams take turns'],['buzz','Buzz in (fastest team)']])}
       <span class="note">${st.mode==='turns'?'The team whose turn it is picks a clue and answers. If they miss, pass it to the next team to steal.':'Everyone can buzz in. The first team to buzz answers; if they miss, the other teams can buzz again.'}</span></div>
     ${st.mode==='turns'?`<div class="opt"><span class="lbl">After a wrong answer (steal)</span>${segHTML('steal',[['order','Next team in order'],['buzz','Any team can buzz to steal']])}
       <span class="note">${st.steal==='buzz'?'After a miss, every team that hasn’t tried can buzz in. The fastest team gets the chance to steal, like the TV show.':'After a miss, the question goes to the next team in turn order.'}</span></div>`:''}
-    <label class="toggle"><input type="checkbox" id="opt-pass" data-opt="allowPass" ${st.allowPass!==false?'checked':''}>Teams can pass (no penalty): the question moves on${st.mode==='turns'&&st.steal!=='buzz'?' to the next team':' and the other teams can buzz in'}</label>
+    <label class="toggle"><input type="checkbox" id="opt-pass" data-opt="allowPass" ${st.allowPass!==false?'checked':''}>Use a Pass button (no penalty): the question moves on${st.mode==='turns'&&st.steal!=='buzz'?' to the next team':' and the other teams can buzz in'}</label>
     ${st.play==='teams'?'':`<div class="opt"><span class="lbl">How players answer</span>${segHTML('answers',[['voice','Say it out loud, host scores'],['typed','Type it on a phone']])}</div>`}
     ${st.play!=='teams'&&st.answers==='typed'?`<label class="toggle"><input type="checkbox" id="opt-auto" data-opt="auto" ${st.auto?'checked':''}>Score typed answers automatically (you can still override)</label>`:''}
     <div class="opt"><span class="lbl">Timer</span>${segHTML('timer',[[15,'15s'],[20,'20s'],[30,'30s'],[45,'45s'],[60,'60s']])}</div>
@@ -1772,7 +1777,7 @@ function lobbyHTML(inOverlay){const tm=byTeams();
     <div id="lobbymix" class="col">${lobbyMixHTML()}</div></div>`;
   const join=tm?`<div class="card codecard"><div class="col" style="gap:2px"><span class="eyebrow">Game code</span><div class="code">${esc(S.code)}</div></div>
       <span class="codehow">On the laptop or TV, open this site, tap <b>Show the board</b> and enter this code.</span></div>`:joinCardHTML();
-  return `${inOverlay?'':tvSoundNote()}${join}${teams}${inOverlay?'':hostSettings()}
+  return `${inOverlay?'':tvSoundNote()+guideHTML()}${join}${teams}${inOverlay?'':hostSettings()}
   ${confirmEnd?endConfirmHTML():''}
   <div class="row stickbar">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><button class="btn-ghost" data-act="end-game">End game</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-gold" style="font-size:18px;padding:12px 22px" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>`;
 }
@@ -1782,7 +1787,7 @@ function hostSettings(){const g=S.game,lob=S.phase==='lobby',sw=(act,label,on)=>
   const spot=spotState(),ps=playersHTML(),dds=S.dds.length;
   return `<details class="card spotcard spotdd setdd" id="dd-set" ${ddOpen['dd-set']?'open':''} style="gap:8px"><summary><span class="spotsum">⚙️ Settings <span class="muted" style="font-weight:400">· sound on ${tvOut()?'the TV board':'this device'}${spot==='premium'||spot==='full'?' · Spotify <b class="ok">✓</b>':''}</span></span><span class="spotchev" aria-hidden="true">▾</span></summary><div class="col" style="gap:8px;margin-top:10px">
     ${volHTML()}${spotifyCardHTML()}
-    ${menu('opts','🎮 Game options',`<div class="optgrid">${sw('music','Theme music',S.music)}${sw('tmusic','Timer music',S.tmusic!==false)}${sw('sound','All sound',S.sound!==false)}${sw('autoplay','Song clips start by themselves',S.settings.autoplay)}${sw('auto-timer','Timer starts by itself',S.settings.autoTimer)}${sw('tv','Hide answers on this screen',S.tv)}</div>
+    ${menu('opts','🎮 Game options',`<div class="optgrid">${sw('music','Theme music',S.music)}${sw('tmusic','Timer music',S.tmusic!==false)}${sw('sound','All sound',S.sound!==false)}${sw('autoplay','Song clips start by themselves',S.settings.autoplay)}${sw('auto-timer','Timer starts by itself',S.settings.autoTimer)}${sw('tv','Hide answers on this screen',S.tv)}${sw('guide','Host guide (next steps)',store.get('xjs.guide',true)!==false)}</div>
       <span class="note">${classic()?'Classic Jeopardy':'Team Order'} · ${S.settings.mode==='turns'?'next team steals':'buzz-in'} · ${S.settings.answers==='typed'?'typed answers'+(S.settings.auto?', auto-scored':''):'answers out loud'}${!lob&&dds?` · ${dds===1?'1 Daily Double':dds+' Daily Doubles'} hidden`:''}</span>
       ${tvOut()?'':musicControlsHTML()}`)}
     ${menu('board','📝 Board & questions',`<div class="row"><button class="btn-sm" data-act="bk-open">➕ Add questions & categories</button><button class="btn-sm" data-act="ed-host">Edit this board</button><button class="btn-sm" data-act="tuner">Song Tuner</button></div>
@@ -1797,6 +1802,7 @@ function hostHTML(){
   return `<div class="row hosttop"><button class="codebtn" data-act="show-lobby" aria-label="Game code ${esc(S.code)}. Open teams and join info"><small>Code</small>${esc(S.code)}</button><h1 style="flex:1;min-width:0">${esc(g.title)}</h1><div id="conn">${connHTML()}</div></div>
   ${tvSoundNote()}${hostSettings()}
   ${firstHTML(S.first&&Date.now()-S.first.at<4500?(S.teams[S.first.t]||{}).name:'')}
+  ${guideHTML()}
   ${orderHTML(orderState())}
   <div class="hostboard">${boardHTML(g.cats,S.used,true,S.marks,S.lastMark)}</div>
   <div class="scores" id="scores">${scoresInner(true)}</div>
@@ -1869,12 +1875,40 @@ function queueHTML(){
   if(!q.length)return `<span class="note">${S.buzzOpen?'Buzzers open. Waiting for the first buzz…':'Buzzers closed.'}</span>`;
   return `<ol class="queue">${q.map((p,i)=>`<li class="${i===0?'first':''}"><b>${i+1}</b><span>${esc(S.members[p]?.name||'Player')}</span><span class="spacer"></span><span>${esc(S.teams[pTeam(p)]?.name||'')}</span></li>`).join('')}</ol>`;
 }
+/* Classic Jeopardy, taking turns: Pass moves the question on, and only the last team to try gets the Wrong button */
+const passFlow=()=>classic()&&!isDD()&&S.settings.allowPass!==false&&S.teams.length>1;
+const othersLeft=()=>S.teams.some((_,k)=>k!==S.answering&&!S.tried.includes(k));
+function nextName(){const n=upNext();return n!=null?S.teams[n].name:''}
+function markButtons(val,dd){const a=S.answering;if(a==null)return '';const sc=S.scored[a],lose=S.settings.wrongLose||dd||classic();
+  const ok=`<button class="btn-good ${sc===1?'on-good':''}" data-act="mark" data-i="${a}" data-s="1">✓ Correct +${val}</button>`,no=`<button class="btn-bad ${sc===-1?'on-good':''}" data-act="mark" data-i="${a}" data-s="-1">✗ Wrong${lose?' −'+val:''}</button>`;
+  if(S.revealed)return sc===-1?no:sc===1||!passFlow()?ok:'';
+  if(passFlow()&&othersLeft())return `${ok}<button class="btn-pass" data-act="pass-turn">➜ Pass${nextName()?' to '+esc(nextName()):''}</button>`;
+  return ok+no}
+/* one line that tells the host what to do now */
+function guideStep(){const T=i=>`<b>${esc((S.teams[i]||{}).name||'')}</b>`,ph=S.phase,n=S.teams.length;
+  if(ph==='lobby')return !n?'Add your teams.':!displayOn()?`Open this site on the laptop, tap <b>Show the board</b> and enter <b>${esc(S.code)}</b>. Then tap <b>Start the game</b>.`:'Everything is connected. Tap <b>Start the game</b>.';
+  if(!n)return 'Tap a square to open a question.';
+  if(ph==='board'){if(S.used.every(c=>c.every(Boolean)))return 'The board is finished. Tap <b>Final round</b>.';return `${T(S.turn)} picks a category and a value. Tap that square.`}
+  if(ph==='dd')return `${T(S.ddTeam)} found the Daily Double. Ask for their wager, type it in, then tap <b>Show the clue</b>.`;
+  if(ph==='clue'){const cl=curClue(),a=S.answering,w=Object.keys(S.scored).find(k=>S.scored[k]===1);
+    if(S.revealed){const nx=w!=null?+w:((S.picker??S.turn)+1)%n;return `${w!=null?`${T(+w)} got it!`:'Nobody got it, so no one earns the points.'} Tap <b>Back to board</b>. ${classic()?T(w!=null?+w:nx):T(((S.picker??S.turn)+1)%n)} picks next.`}
+    if(a==null)return S.buzzOpen||S.stealOpen?'Wait for a buzz, or tap the team that answers first.':'Every team has tried. Tap <b>Flip</b> to show the answer.';
+    const how=cl&&cl.m&&!((S.clip||{}).ep===S.epoch)&&clipState()==='idle'?'Tap <b>▶ Play clip</b>, then ':S.timeUp?'Time’s up. ':S.tried.length?'':'Read it out loud. ';
+    if(isDD())return `${how}${T(a)} answers. No passing on a Daily Double: tap <b>Correct</b> or <b>Wrong</b>.`;
+    if(passFlow()&&othersLeft())return S.timeUp?`Time’s up. Tap <b>Pass</b>${nextName()?` so ${T(upNext())} can try`:''}.`:`${how}${T(a)} answers. Right: tap <b>Correct</b>. Not right, or no answer: tap <b>Pass</b>. No points are lost.`;
+    if(classic())return `${S.timeUp?'Time’s up. ':how}${T(a)} is the last team to try. Tap <b>Correct</b> or <b>Wrong</b>, and the answer shows.`;
+    return `${how}${T(a)} answers. Tap <b>Correct</b> or <b>Wrong</b>.`}
+  if(ph==='final-cat')return 'Read the category. Type each team’s wager, then tap <b>Show final clue</b>.';
+  if(ph==='final-clue')return 'Read the clue. Teams write their answers. When time is up, flip the card.';
+  if(ph==='final-reveal')return 'Mark each team <b>Correct</b> or <b>Wrong</b>, then tap <b>Show the winner</b>.';
+  return ''}
+function guideHTML(extra){if(store.get('xjs.guide',true)===false)return '';const t=guideStep();return t?`<div class="guide" role="status"><span class="gk">Next</span><span class="gt">${t}</span>${extra||''}</div>`:''}
 function clueOverlay(){
   const g=S.game,c=S.cur,cl=curClue(),dd=isDD();
   if(S.phase==='dd'){
     const t=S.ddTeam,max=Math.max(500,t!=null?S.teams[t].score:0);
     return `<div class="overlay" role="dialog" aria-label="Daily Double"><div class="ov-in">
-    ${orderHTML(orderState())}
+    ${guideHTML()}${orderHTML(orderState())}
     <div class="cluebox"><div class="eyebrow" style="text-align:center">${esc(g.cats[c.c].name)}</div><div class="dd">Daily Double!</div></div>
     <div class="card"><h3>${t!=null?esc(S.teams[t].name)+' found it!':'No team to play it'}</h3>
       <span class="note">Only the team that picked the Daily Double answers. They wager 5 up to ${max} (their score, or 500 if that’s higher). Right adds the wager, wrong subtracts it. The clue’s ${VALUES[c.r]} points don’t count.</span>
@@ -1888,6 +1922,7 @@ function clueOverlay(){
   return `<div class="overlay" role="dialog" aria-label="Clue"><div class="ov-in">
     <div class="row"><span class="eyebrow">${esc(g.cats[c.c].name)} · ${dd?'Daily Double · wager '+val:val+' points'}${cl.from?` · from ${esc(cl.from)}`:''}</span><div class="spacer"></div>
       ${!S.revealed&&!dd?'<button class="btn-sm btn-ghost" data-act="swap">Swap for a random question</button>':''}</div>
+    ${guideHTML(passFlow()&&ans!=null&&!S.revealed&&!othersLeft()?'<button class="btn-sm btn-ghost" data-act="pass-turn">No answer: show it, no points lost</button>':'')}
     ${orderHTML(orderState())}${cl.m?tvSoundNote():''}
     ${cl.img?picHTML(cl.img,0,0):''}
     ${flipHTML(Object.assign({key:'c'+g.cats[c.c].name+cl.q+c.r,back:isBack(),act:'flip',answer:S.revealed?(cl.a||'(see questions.js)'):null,
@@ -1899,11 +1934,10 @@ function clueOverlay(){
 `:''}
     ${S.revealed?'':hintRow(cl.h)}
     ${timerHTML()}
-    <div class="card" style="gap:10px">
+    ${passFlow()&&ans!=null&&!S.judged[ans]&&store.get('xjs.guide',true)!==false?'':`<div class="card" style="gap:10px">
       ${ans!=null?`<span class="eyebrow">Answering now</span><span class="answering">${esc(S.teams[ans].name)}</span>
-        <div class="row">        ${S.settings.allowPass!==false&&!dd&&!S.revealed&&!S.scored[ans]?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
+        <div class="row">        ${S.settings.allowPass!==false&&!passFlow()&&!dd&&!S.revealed&&!S.scored[ans]?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
 </div>
-        ${classic()&&!dd&&!S.revealed?`<span class="note"><b>Pass:</b> no points lost. <b>Wrong:</b> ${esc(S.teams[ans].name)} loses ${val} and ${mode==='turns'?(S.settings.steal==='buzz'?'the other teams can buzz in to steal':upNext()!=null?`the question goes to ${esc(S.teams[upNext()].name)}, next in order`:'no teams are left, so the answer shows and nobody earns the points'):'the other teams can buzz in'}. <b>Correct:</b> earns ${val} and picks next, even on a steal.</span>`:''}
         ${!classic()&&!dd&&!S.revealed&&!(S.passes>0)&&left.length?(mode==='turns'?`<span class="eyebrow">Pass this question to (one pass per question)</span><div class="row">${left.map(i=>`<button class="btn-sm" data-act="pass" data-i="${i}">${esc(S.teams[i].name)}</button>`).join('')}</div>`:'<div class="row"><button data-act="pass" data-i="-1">Reopen buzzers for other teams (one time)</button></div>'):''}
         ${!classic()&&S.passes>0&&!S.revealed&&!dd?'<span class="note">This question has already been passed once.</span>':''}
         ${S.judged[ans]?`<span class="${S.judged[ans]===1?'ok':'no'}">${S.settings.auto?'Auto-scored':'Typed answer looks'} ${S.judged[ans]===1?'correct':'wrong'}${S.settings.auto?'. Tap a button to change it.':''}</span>`:''}`
@@ -1911,12 +1945,12 @@ function clueOverlay(){
         <span class="note">No phones? Tap the team that answers first:</span><div class="row">${S.teams.map((t,i)=>S.tried.includes(i)?'':`<button class="btn-sm" data-act="set-ans" data-i="${i}">${esc(t.name)}</button>`).join('')}</div>`
       :`<span class="note">${S.teams.length?'Every team has tried. Flip the card to show the answer, then head back to the board.':'No teams yet. You can still reveal the answer, and players can join any time with the game code.'}</span>`}
       ${S.tried.length?`<span class="note">Already tried: ${esc(S.tried.map(i=>S.teams[i].name).join(', '))}</span>`:''}
-    </div>
+    </div>`}
     ${S.settings.answers==='typed'?`<div class="card" style="gap:8px"><div class="eyebrow">Typed answers</div><div id="answers">${answersHTML()}</div></div>`:''}
     ${cl.m&&(songIdOf(cl)||cl.m.audio)||cl.full?menu('song','🎵 Play the full song',songPlayer(cl)):''}
     ${menu('pts','± Give or take points',`      ${S.teams.map((t,i)=>`<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${t.score}</span></span><button class="btn-sm btn-good" data-act="adj" data-i="${i}" data-v="${val}">+${val}</button><button class="btn-sm btn-bad" data-act="adj" data-i="${i}" data-v="${-val}">−${val}</button></div>`).join('')}`)}
     ${volHTML()}
- <div class="quickbar" role="group" aria-label="Quick controls">${ans!=null?`<button class="btn-good ${S.scored[ans]===1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="1">✓ Correct +${val}</button><button class="btn-bad ${S.scored[ans]===-1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="-1">✗ Wrong${S.settings.wrongLose||dd||classic()?' −'+val:''}</button>`:''}<button data-act="${S.revealed?'flip':'reveal'}">🔄 Flip</button><button class="btn-gold" data-act="close">Back to board</button></div>
+ <div class="quickbar" role="group" aria-label="Quick controls">${markButtons(val,dd)}<button data-act="${S.revealed?'flip':'reveal'}">🔄 Flip</button><button class="btn-gold" data-act="close">Back to board</button></div>
   </div></div>`;
 }
 function finalExtraHTML(){
@@ -1950,7 +1984,7 @@ function finalOverlay(){
     <div class="scores">${[...S.teams].sort((a,b)=>b.score-a.score).map(t=>`<div class="team"><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></div>`).join('')}</div>
     <div class="row"><button class="btn-ghost" data-act="final-back">Back to final</button><div class="spacer"></div><button class="btn-gold" data-act="go-setup">Play again</button></div>`;
   }
-  return `<div class="overlay" role="dialog" aria-label="Final round"><div class="ov-in">${body}</div></div>`;
+  return `<div class="overlay" role="dialog" aria-label="Final round"><div class="ov-in">${guideHTML()}${body}</div></div>`;
 }
 
 /* ---------- player view ---------- */
@@ -2085,7 +2119,7 @@ function displayHTML(){
 }
 
 /* ---------- events ---------- */
-function goHost(){setTimeout(fillSongTitles,500);view='host';if(!peer||netCode!==S.code||!conns)hostOpen(false);keepAwake();render();broadcast()}
+function goHost(){setTimeout(fillSongTitles,500);view='host';if(!peer||netCode!==S.code||!conns)hostOpen(false);keepAwake();render();broadcast();hostAudio()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,i=+b.dataset.i;
@@ -2180,6 +2214,7 @@ document.addEventListener('click',e=>{
         if(r.ok&&S&&!conns.size&&view==='host')hostOpen(false);render()});break}
     case 'relay-off':Relay.clear();relayMsg='Relay turned off on this device.';render();break;
     case 'out':S.out=b.dataset.v;store.set('xjs.out',S.out);shareSpotToken(false);rerouteAudio();commit();break;
+    case 'guide':store.set('xjs.guide',store.get('xjs.guide',true)===false);render();break;
     case 'fx-test':fire(b.dataset.v);commit();break;
     case 'spot-done':spotOk();spotOpen=false;commit();break;
     case 'tv-spot':D.spotShow=!D.spotShow;D.spotOpen=D.spotShow;saveDisplay();render();break;

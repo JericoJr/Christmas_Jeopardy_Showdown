@@ -19,6 +19,8 @@ A free Christmas party quiz game for everyone. The host runs it from a tablet or
 
 **Host screen:** the board, scores and main buttons come first. Sound, Spotify, game options, board tools, screen size and connections are all inside one **⚙️ Settings** menu. On a question, **Correct**, **Wrong**, **Flip** and **Back to board** stay at the bottom of the screen.
 
+**Host guide:** a **Next** line on the host always says what to do now, such as whose turn it is and which button to tap. Turn it off under **⚙️ Settings → Game options**.
+
 **Flip card:** each clue is a card with the answer on the back. Tap the card or **🔄 Flip to the answer**, and flip it back and forth as often as you like. The TV and phones flip with the host. The host's private answer shows under the card until the first flip.
 
 **Right and wrong:** the card turns green with the team's name for a correct answer, and flashes red for a wrong one. Back on the board, the opened door stays green with a ✓ if someone got it, or red with a ✗ if every try missed.
@@ -100,7 +102,7 @@ The board can show up to 16 teams.
 
 Pick one in setup:
 
-- **Classic Jeopardy** (default): a right answer earns the points, and that team picks the next clue. A wrong answer loses the points, and the clue passes to the next team in order. Each team gets one try. When every team has missed or passed, the card flips to the answer by itself, nobody earns the points, and the next team in order after the one that picked gets to pick. (On the TV show, the player who picked would keep control. This game passes it on so every team gets turns.)
+- **Classic Jeopardy** (default): a right answer earns the points, and that team picks the next clue. If a team misses or has no answer, the host taps **Pass**: no points are lost and the next team in order tries. Only the last team to try gets the **Wrong** button, which loses the points and shows the answer. A team that gets a passed question right earns the points and picks next. Each team gets one try. When every team has missed or passed, the card flips to the answer by itself, nobody earns the points, and the next team in order after the one that picked gets to pick. (On the TV show, the player who picked would keep control. This game passes it on so every team gets turns.)
 - **Team Order:** teams take turns in order (Team 1, Team 2, Team 3, then back to Team 1), no matter who answers right. Wrong answers don't lose points unless the host turns that on. If a team misses, the host can pass the clue to any other team, once per clue.
 
 **Turn order graphic:** the iPad, TV and phones show every team in order at the top of the screen. The team picking or answering glows gold, teams that missed are crossed out, a correct team turns green, and the team that's up next has a dashed outline.
