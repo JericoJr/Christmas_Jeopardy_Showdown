@@ -54,7 +54,7 @@ A random board has one song category, one Christmas or Faith category, one Filip
 
 Tap **Pick my own categories**, choose 1 to 5 categories, type a name and tap **Save template**. Use it any time from **⭐ My templates**. If a template has fewer than 5 categories, random ones fill the rest. You can also save the board you're playing from the host screen. Templates are saved on that device only. Each new game still draws different questions.
 
-The game remembers which questions this device has used and saves them for last, so a second game on the same night is different.
+The game remembers which questions this device has used and saves them for last, so your next game is different.
 
 ### Song categories
 
@@ -62,7 +62,7 @@ The game remembers which questions this device has used and saves them for last,
 - **Christmas Hits**, **Christmas Radio**, **Worship Hits** and **Christian Radio** play 10-second clips from Spotify, from the best-known songs at 100 to the hardest at 500. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
 - The host taps **Play clip**, and can also play any part of the full song.
 - Clips start around the second chorus. If one starts in a bad spot, open **Song Tuner** and mark a better one.
-- No Spotify tonight? Open **Categories in the mix** and tap **Leave out song categories**.
+- Not using Spotify? Open **Categories in the mix** and tap **Leave out song categories**.
 - **Connect Spotify once:** the first time, open **Connect Spotify** in the host's lobby and log in on the screen that plays the sound. Once it works, or you tap **Done, don't ask again**, the reminders stay hidden on the host and the TV. **🎵 Spotify** is still there if you need the settings. Each browser needs its own login, and clearing its data or using a private window means logging in again.
 
 ## Adding your own questions
@@ -119,7 +119,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ### Music and sounds
 
-- **Background music:** the Jeopardy theme from Spotify plays from the setup screen on: in the lobby, on the board and during questions. Everything goes quiet when a question needs sound, like the song categories. With Spotify logged in on the screen that plays the sound you get the whole song; without a login Spotify loops a short part of it. If Spotify can't play at all, the game plays its own original tune. Turn it off with the **Background music** button.
+- **Background music:** the Jeopardy theme from Spotify plays from the setup screen on: in the lobby, on the board and between questions. It stops while a question is open and picks up where it left off. With Spotify logged in on the screen that plays the sound you get the whole song; without a login Spotify loops a short part of it. If Spotify can't play at all, the game plays its own original tune. Turn it off with the **Background music** button.
 - **Spotify card (host only):** the host's lobby (and **Music & sounds**) has a Spotify card that only the host sees. Players and the TV never see it.
 - **Spotify Premium link (recommended, needs Spotify Premium):** log in once on the host device and the TV board plays the whole theme on repeat through your account, with no login needed on the TV.
   - One-time setup on the host device: go to developer.spotify.com/dashboard, tap **Create app**, paste the **Redirect URI** the card shows (for example `https://<githubusername>.github.io/Christmas_Jeopardy_Showdown/`), check **Web API** and **Web Playback SDK**, save, then copy the app's **Client ID** into the card. Then tap **Log in with Spotify**.
@@ -143,7 +143,8 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ## Good to know
 
-- **Volume:** the host has a **🔊 Volume** dropdown (lobby, board and question screens) with three sliders: **Theme & timer music**, **Songs & clips** and **Sound effects**. They set the volume on whichever screen plays the sound, usually the TV board. Spotify's regular player doesn't let websites change its volume, so Spotify songs follow the device's own volume unless Spotify Premium is linked on that screen; with Premium linked, the theme and song clips follow the sliders (and clips play the full song through your account).
+- **Which screen plays the sound:** open **🔊 Sound** on the host. **Auto** uses the TV board, or the host if only the host has a working Spotify login. You can also pick **TV board** or **This device**.
+- **Volume:** the host has a **🔊 Sound** dropdown (lobby, board and question screens) with three sliders: **Theme & timer music**, **Songs & clips** and **Sound effects**. They set the volume on whichever screen plays the sound, usually the TV board. Spotify's regular player doesn't let websites change its volume, so Spotify songs follow the device's own volume unless Spotify Premium is linked on that screen; with Premium linked, the theme and song clips follow the sliders (and clips play the full song through your account).
 - **Timer auto-start:** the **⏱ Auto-start timer** switch on the host board (and next to the timer on each question) turns the automatic countdown on or off. With it off, the timer waits until you tap **Start timer**.
 
 - **TV board fits any screen:** the board, scores and questions size themselves to the screen's height, so the whole board fits on a TV, laptop or tablet, including over AirPlay. Picture questions show the picture beside the question on widescreen TVs. The TV board's top bar has a **Size** control (**−** and **+**, or the − and = keys on the laptop) that shrinks the whole board evenly with a margin around it, from 70% to 100%. It starts at 90% so nothing gets cut off when a TV or AirPlay crops the edges, and the laptop remembers your choice. The host can also change it from the iPad with **📺 TV −/+** in the lobby and on the board, and the TV board's code screen has the size control too, so you can set it before the game starts.
