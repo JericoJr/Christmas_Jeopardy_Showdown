@@ -62,6 +62,8 @@ The game remembers which questions this device has used and saves them for last,
 
 - **Name That Carol** is played by the game itself. It works anywhere, with no Spotify.
 - **Christmas Hits**, **Christmas Radio**, **Worship Hits** and **Christian Radio** play 10-second clips from Spotify, from the best-known songs at 100 to the hardest at 500. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
+- Song titles stay hidden on the host until you tap **Peek** or flip the card, and the TV only shows the title while the answer side is up.
+- If a browser blocks Spotify, the TV board shows a small player: press ▶ on it once. The host sees a red note when the board needs that.
 - The host taps **Play clip**, and can also play any part of the full song.
 - Clips start around the second chorus. If one starts in a bad spot, open **Song Tuner** and mark a better one.
 - Not using Spotify? Open **Categories in the mix** and tap **Leave out song categories**.
@@ -97,7 +99,7 @@ The board can show up to 16 teams.
 
 Pick one in setup:
 
-- **Classic Jeopardy** (default): a right answer earns the points, and that team picks the next clue. A wrong answer loses the points, and the clue passes to the next team in order. Each team gets one try. If nobody gets it right, nobody earns the points, and the next team in order after the one that picked gets to pick. (On the TV show, the player who picked would keep control. This game passes it on so every team gets turns.)
+- **Classic Jeopardy** (default): a right answer earns the points, and that team picks the next clue. A wrong answer loses the points, and the clue passes to the next team in order. Each team gets one try. When every team has missed or passed, the card flips to the answer by itself, nobody earns the points, and the next team in order after the one that picked gets to pick. (On the TV show, the player who picked would keep control. This game passes it on so every team gets turns.)
 - **Team Order:** teams take turns in order (Team 1, Team 2, Team 3, then back to Team 1), no matter who answers right. Wrong answers don't lose points unless the host turns that on. If a team misses, the host can pass the clue to any other team, once per clue.
 
 **Turn order graphic:** the iPad, TV and phones show every team in order at the top of the screen. The team picking or answering glows gold, teams that missed are crossed out, a correct team turns green, and the team that's up next has a dashed outline.
@@ -145,7 +147,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ## Good to know
 
-- **Which screen plays the sound:** open **⚙️ Settings → 🔊 Sound** on the host. **Auto** uses the TV board, or the host if only the host has a working Spotify login. You can also pick **TV board** or **This device**.
+- **Which screen plays the sound:** open **⚙️ Settings → 🔊 Sound** on the host. **Auto** uses the TV board, or the host if only the host has a working Spotify login (never an iPad or iPhone, because their browsers block it). You can also pick **TV board** or **This device**.
 - **Volume:** the host has a **🔊 Sound** dropdown (lobby, board and question screens) with three sliders: **Theme & timer music**, **Songs & clips** and **Sound effects**. They set the volume on whichever screen plays the sound, usually the TV board. Spotify's regular player doesn't let websites change its volume, so Spotify songs follow the device's own volume unless Spotify Premium is linked on that screen; with Premium linked, the theme and song clips follow the sliders (and clips play the full song through your account).
 - **Timer auto-start:** the **⏱ Auto-start timer** switch on the host board (and next to the timer on each question) turns the automatic countdown on or off. With it off, the timer waits until you tap **Start timer**.
 
