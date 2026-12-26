@@ -1019,6 +1019,166 @@ window.QUESTION_BANK = {
         { level: 5, question: "Which came first: the Ottoman Empire or Cambridge University?", answer: "Cambridge University", hint: "It opened in 1209.", accept: ["cambridge"] },
         { level: 5, question: "Which came first: the Stanley Cup or the modern Olympics?", answer: "The Stanley Cup", hint: "It was first awarded in 1893.", accept: ["stanley cup"] }
       ]
+    },
+    {
+      name: "The First Christmas", group: "Christmas",
+      questions: [
+        { level: 1, question: "Jesus was born in this town.", answer: "Bethlehem", hint: "It’s called “little town” in a carol.", accept: [] },
+        { level: 1, question: "The mother of Jesus.", answer: "Mary", hint: "Her husband was Joseph.", accept: ["virgin mary", "the virgin mary"] },
+        { level: 1, question: "The wise men followed this light in the sky.", answer: "A star", hint: "It goes on top of the tree.", accept: ["star", "star of bethlehem", "the star of bethlehem"] },
+        { level: 2, question: "The angel who told Mary she would have a son.", answer: "Gabriel", hint: "His name starts with G.", accept: ["angel gabriel", "the angel gabriel"] },
+        { level: 2, question: "The wise men brought gold, frankincense and this.", answer: "Myrrh", hint: "It rhymes with “fur.”", accept: ["mirrh", "myrh"] },
+        { level: 2, question: "Baby Jesus slept in this animal feeding box.", answer: "A manger", hint: "“Away in a ___.”", accept: ["manger"] },
+        { level: 3, question: "The king who tried to find and kill baby Jesus.", answer: "Herod", hint: "He told the wise men to report back to him.", accept: ["king herod", "herod the great"] },
+        { level: 3, question: "The Roman emperor who ordered the census.", answer: "Caesar Augustus", hint: "A summer month is named after him.", accept: ["augustus", "augustus caesar"] },
+        { level: 3, question: "Joseph took his family and escaped to this country.", answer: "Egypt", hint: "It has pyramids.", accept: [] },
+        { level: 4, question: "Mary’s relative who was also expecting a baby: John the Baptist.", answer: "Elizabeth", hint: "She shares her name with two English queens.", accept: ["elisabeth"] },
+        { level: 4, question: "What the name “Immanuel” means.", answer: "God with us", hint: "It’s three words.", accept: ["god is with us"] },
+        { level: 4, question: "Mary and Joseph traveled to Bethlehem from this town.", answer: "Nazareth", hint: "Jesus grew up there.", accept: [] },
+        { level: 5, question: "The Old Testament prophet who named Bethlehem as the birthplace of a coming ruler.", answer: "Micah", hint: "His short book comes right after Jonah.", accept: [] },
+        { level: 5, question: "The governor of Syria at the time of the census in Luke 2.", answer: "Quirinius", hint: "His name starts with Q.", accept: ["cyrenius", "quirinus"] },
+        { level: 5, question: "The elderly prophetess who saw baby Jesus at the temple.", answer: "Anna", hint: "Her name reads the same backward.", accept: ["anna the prophetess"] }
+      ]
+    },
+    {
+      name: "Christmas Around the World", group: "Christmas",
+      questions: [
+        { level: 1, question: "“Feliz Navidad” means “Merry Christmas” in this language.", answer: "Spanish", hint: "It’s spoken in Mexico.", accept: ["espanol"] },
+        { level: 1, question: "Christmas comes in summer in this country of kangaroos.", answer: "Australia", hint: "It’s “down under.”", accept: [] },
+        { level: 1, question: "“Joyeux Noël” means “Merry Christmas” in this language.", answer: "French", hint: "It’s spoken in Paris.", accept: [] },
+        { level: 2, question: "Families in this Asian country love having KFC for Christmas.", answer: "Japan", hint: "Its capital is Tokyo.", accept: [] },
+        { level: 2, question: "The star-shaped lantern that lights up Filipino homes at Christmas.", answer: "Parol", hint: "It starts with P.", accept: ["parols"] },
+        { level: 2, question: "The Christmas tree tradition began in this country.", answer: "Germany", hint: "“O Tannenbaum” is from there.", accept: [] },
+        { level: 3, question: "This country gives London a giant Christmas tree every year.", answer: "Norway", hint: "It’s a thank-you for help in World War II.", accept: [] },
+        { level: 3, question: "What December 26 is called in the UK and Canada.", answer: "Boxing Day", hint: "It has nothing to do with fighting.", accept: ["st stephens day", "saint stephens day"] },
+        { level: 3, question: "The nine nights of processions before Christmas in Mexico.", answer: "Las Posadas", hint: "The name means “the inns.”", accept: ["posadas"] },
+        { level: 4, question: "The kind old witch who brings gifts to children in Italy.", answer: "La Befana", hint: "She comes on the eve of Epiphany.", accept: ["befana"] },
+        { level: 4, question: "On December 13, girls in Sweden wear crowns of candles for this saint.", answer: "Saint Lucia", hint: "Her name comes from the word for light.", accept: ["st lucia", "lucia", "saint lucy", "st lucy", "lucy"] },
+        { level: 4, question: "Trees in Ukraine are decorated with fake webs from this lucky creature.", answer: "Spider", hint: "It has eight legs.", accept: ["spiders", "spider web"] },
+        { level: 5, question: "The 13 pranksters who visit children in Iceland before Christmas.", answer: "The Yule Lads", hint: "The first word is an old name for Christmas.", accept: ["yule lads", "yule lad"] },
+        { level: 5, question: "In Caracas, Venezuela, people travel to early Christmas Mass on these.", answer: "Roller skates", hint: "They go on your feet.", accept: ["roller blades", "rollerskates", "skates"] },
+        { level: 5, question: "People keep burning down this Swedish city’s giant straw goat.", answer: "Gävle", hint: "It starts with G.", accept: ["gavle"] }
+      ]
+    },
+    {
+      name: "Christmas Traditions", group: "Christmas",
+      questions: [
+        { level: 1, question: "You might get a kiss if you stand under this plant.", answer: "Mistletoe", hint: "It hangs over a doorway.", accept: [] },
+        { level: 1, question: "Kids hang these by the chimney for Santa to fill.", answer: "Stockings", hint: "They look like big socks.", accept: ["stocking", "christmas stockings"] },
+        { level: 1, question: "The red-and-white striped candy shaped like a hook.", answer: "Candy cane", hint: "It tastes like peppermint.", accept: ["candy canes"] },
+        { level: 2, question: "You open one little door a day on this countdown.", answer: "Advent calendar", hint: "It usually has 24 doors.", accept: ["christmas calendar"] },
+        { level: 2, question: "The red plant from Mexico that people give at Christmas.", answer: "Poinsettia", hint: "It starts with P.", accept: ["poinsettias", "pointsettia"] },
+        { level: 2, question: "The Rockefeller Center tree lights up in this city.", answer: "New York City", hint: "The ball drops there a week later.", accept: ["new york", "nyc"] },
+        { level: 3, question: "The author of “A Christmas Carol.”", answer: "Charles Dickens", hint: "He also wrote “Oliver Twist.”", accept: ["dickens"] },
+        { level: 3, question: "The big piece of wood burned at Christmas, and a cake that looks like it.", answer: "Yule log", hint: "The French call the cake a “bûche.”", accept: ["the yule log", "buche de noel"] },
+        { level: 3, question: "In “The Twelve Days of Christmas,” the gift on the fifth day.", answer: "Five golden rings", hint: "You wear them.", accept: ["golden rings", "gold rings", "five gold rings", "5 golden rings", "rings"] },
+        { level: 4, question: "The US and Canadian military command that tracks Santa every Christmas Eve.", answer: "NORAD", hint: "It’s a five-letter abbreviation.", accept: [] },
+        { level: 4, question: "He is said to have set up the first live nativity scene, in 1223.", answer: "Saint Francis of Assisi", hint: "He’s also known for loving animals.", accept: ["st francis", "saint francis", "francis of assisi", "st francis of assisi"] },
+        { level: 4, question: "In “The Twelve Days of Christmas,” this is what the eight maids are doing.", answer: "Milking", hint: "Cows are involved.", accept: ["a milking", "milking cows"] },
+        { level: 5, question: "The US president who made Christmas a federal holiday, in 1870.", answer: "Ulysses S. Grant", hint: "He’s on the $50 bill.", accept: ["grant", "ulysses grant"] },
+        { level: 5, question: "The X in “Xmas” comes from this Greek letter.", answer: "Chi", hint: "It’s the first letter of “Christ” in Greek.", accept: ["the letter chi"] },
+        { level: 5, question: "An 1848 picture of this queen’s family around a tree made Christmas trees popular.", answer: "Queen Victoria", hint: "Her husband was Prince Albert.", accept: ["victoria"] }
+      ]
+    },
+    {
+      name: "Santa & His Reindeer", group: "Christmas",
+      questions: [
+        { level: 1, question: "Santa lives here.", answer: "The North Pole", hint: "It’s the top of the world.", accept: ["north pole"] },
+        { level: 1, question: "The reindeer with the shiny red nose.", answer: "Rudolph", hint: "He guides the sleigh.", accept: ["rudolph the red nosed reindeer", "rudolf"] },
+        { level: 1, question: "What Santa says when he laughs.", answer: "Ho ho ho", hint: "It’s one word, three times.", accept: ["ho", "hohoho"] },
+        { level: 2, question: "The little helpers who make toys in Santa’s workshop.", answer: "Elves", hint: "They have pointy ears.", accept: ["elf", "the elves"] },
+        { level: 2, question: "Santa comes down this to get into your house.", answer: "The chimney", hint: "Smoke goes up it.", accept: ["chimney"] },
+        { level: 2, question: "Kids often leave out milk and these for Santa.", answer: "Cookies", hint: "They’re baked in the oven.", accept: ["cookie", "milk and cookies"] },
+        { level: 3, question: "The total number of Santa’s reindeer, counting Rudolph.", answer: "9", hint: "Eight pull the sleigh in the poem.", accept: ["nine"] },
+        { level: 3, question: "The reindeer who shares a name with the Roman god of love.", answer: "Cupid", hint: "He shoots arrows on Valentine’s Day.", accept: [] },
+        { level: 3, question: "The reindeer named after a ball of ice with a tail that flies through space.", answer: "Comet", hint: "It’s also a cleaning powder.", accept: [] },
+        { level: 4, question: "“A Visit from St. Nicholas” is better known by this first line.", answer: "’Twas the Night Before Christmas", hint: "Not a creature was stirring.", accept: ["twas the night before christmas", "the night before christmas", "night before christmas"] },
+        { level: 4, question: "The name “Santa Claus” comes from this Dutch name.", answer: "Sinterklaas", hint: "It sounds a lot like Santa Claus.", accept: ["sinter klaas", "sinterklas"] },
+        { level: 4, question: "The real Saint Nicholas was a bishop in what is now this country.", answer: "Turkey", hint: "It shares its name with a bird.", accept: ["turkiye"] },
+        { level: 5, question: "Rudolph was created in 1939 for this department store.", answer: "Montgomery Ward", hint: "It was a big Chicago catalog company.", accept: ["montgomery wards", "wards"] },
+        { level: 5, question: "The artist who painted Coca-Cola’s famous Santa ads from 1931.", answer: "Haddon Sundblom", hint: "His last name starts with S.", accept: ["sundblom"] },
+        { level: 5, question: "In 1897, a newspaper told this 8-year-old, “Yes, ___, there is a Santa Claus.”", answer: "Virginia", hint: "It’s also a US state.", accept: ["virginia o hanlon", "virginia ohanlon"] }
+      ]
+    },
+    {
+      name: "Life of Jesus", group: "Faith",
+      questions: [
+        { level: 1, question: "Jesus chose this many disciples.", answer: "12", hint: "It’s a dozen.", accept: ["twelve"] },
+        { level: 1, question: "The holiday that celebrates Jesus rising from the dead.", answer: "Easter", hint: "It’s in the spring.", accept: ["easter sunday", "resurrection sunday"] },
+        { level: 1, question: "Joseph, the husband of Mary, had this job.", answer: "Carpenter", hint: "He worked with wood.", accept: ["a carpenter", "builder"] },
+        { level: 2, question: "The river where Jesus was baptized.", answer: "Jordan River", hint: "It shares its name with a country.", accept: ["jordan", "the jordan", "river jordan"] },
+        { level: 2, question: "The prayer that begins “Our Father.”", answer: "The Lord’s Prayer", hint: "Jesus taught it to his disciples.", accept: ["lords prayer", "our father", "the our father"] },
+        { level: 2, question: "Jesus turned water into wine at this kind of party.", answer: "A wedding", hint: "It was in Cana.", accept: ["wedding", "wedding feast", "marriage"] },
+        { level: 3, question: "The number of days Jesus fasted in the wilderness.", answer: "40", hint: "It’s also how long it rained on Noah.", accept: ["forty", "40 days"] },
+        { level: 3, question: "The garden where Jesus prayed the night he was arrested.", answer: "Gethsemane", hint: "It’s on the Mount of Olives.", accept: ["garden of gethsemane"] },
+        { level: 3, question: "The Roman governor who sentenced Jesus.", answer: "Pontius Pilate", hint: "He washed his hands in front of the crowd.", accept: ["pilate"] },
+        { level: 4, question: "The crowd asked for this prisoner to go free instead of Jesus.", answer: "Barabbas", hint: "It starts with B.", accept: ["barabas"] },
+        { level: 4, question: "The place Jesus was crucified. Its name means “the skull.”", answer: "Golgotha", hint: "In Latin it’s Calvary.", accept: ["calvary"] },
+        { level: 4, question: "He brought his brother Simon Peter to meet Jesus.", answer: "Andrew", hint: "He’s the patron saint of Scotland.", accept: ["saint andrew", "st andrew"] },
+        { level: 5, question: "The high priest who questioned Jesus on the night of his arrest.", answer: "Caiaphas", hint: "His father-in-law was Annas.", accept: ["caiphas", "joseph caiaphas"] },
+        { level: 5, question: "The rich man who gave his own tomb for Jesus.", answer: "Joseph of Arimathea", hint: "He shares a first name with Mary’s husband.", accept: ["joseph of arimathaea", "joseph"] },
+        { level: 5, question: "The man who was made to carry Jesus’ cross.", answer: "Simon of Cyrene", hint: "He came from North Africa.", accept: ["simon", "simon the cyrenian"] }
+      ]
+    },
+    {
+      name: "Books of the Bible", group: "Faith",
+      questions: [
+        { level: 1, question: "The first book of the Bible.", answer: "Genesis", hint: "Its name means “beginning.”", accept: [] },
+        { level: 1, question: "The last book of the Bible.", answer: "Revelation", hint: "John wrote it on an island.", accept: ["revelations", "book of revelation"] },
+        { level: 1, question: "This book is a collection of 150 songs and prayers.", answer: "Psalms", hint: "David wrote many of them.", accept: ["psalm", "book of psalms"] },
+        { level: 2, question: "The first of the four Gospels.", answer: "Matthew", hint: "He was a tax collector.", accept: [] },
+        { level: 2, question: "The book about Moses leading Israel out of Egypt.", answer: "Exodus", hint: "Its name means “going out.”", accept: [] },
+        { level: 2, question: "This book of short wise sayings is mostly from Solomon.", answer: "Proverbs", hint: "It comes right after Psalms.", accept: ["proverb"] },
+        { level: 3, question: "This book tells how the church began, right after the four Gospels.", answer: "Acts", hint: "Luke wrote it.", accept: ["acts of the apostles", "the acts"] },
+        { level: 3, question: "This book asks why a good man suffers.", answer: "Job", hint: "His friends weren’t much help.", accept: ["book of job"] },
+        { level: 3, question: "The number of books in most Protestant Bibles.", answer: "66", hint: "It’s 39 plus 27.", accept: ["sixty six", "sixty-six"] },
+        { level: 4, question: "The last book of the Old Testament in Protestant Bibles.", answer: "Malachi", hint: "It starts with M.", accept: [] },
+        { level: 4, question: "This Old Testament book about a brave queen never mentions God by name.", answer: "Esther", hint: "She saved her people from Haman.", accept: [] },
+        { level: 4, question: "The shortest book in the Old Testament.", answer: "Obadiah", hint: "It’s just one chapter by a prophet.", accept: [] },
+        { level: 5, question: "Paul’s short letter about a runaway slave named Onesimus.", answer: "Philemon", hint: "It’s named after the man who got the letter.", accept: [] },
+        { level: 5, question: "The prophet whose marriage to unfaithful Gomer was a picture of God’s love.", answer: "Hosea", hint: "He’s the first of the 12 minor prophets.", accept: [] },
+        { level: 5, question: "Chapter 11 of this book is called the “Hall of Faith.”", answer: "Hebrews", hint: "Nobody is sure who wrote it.", accept: ["hebrew"] }
+      ]
+    },
+    {
+      name: "Miracles & Parables", group: "Faith",
+      questions: [
+        { level: 1, question: "Jesus fed 5,000 people with five loaves of bread and two of these.", answer: "Fish", hint: "They swim.", accept: ["fishes", "two fish"] },
+        { level: 1, question: "God split this sea so Moses and Israel could walk through.", answer: "The Red Sea", hint: "It’s named after a color.", accept: ["red sea", "sea of reeds"] },
+        { level: 1, question: "Jonah spent three days inside this.", answer: "A big fish", hint: "Many people say it was a whale.", accept: ["fish", "whale", "a whale", "big fish", "great fish"] },
+        { level: 2, question: "Jesus raised this friend after four days in the tomb.", answer: "Lazarus", hint: "His sisters were Mary and Martha.", accept: [] },
+        { level: 2, question: "In this parable, a son wastes his money and comes home to a party.", answer: "The Prodigal Son", hint: "The word means “wasteful.”", accept: ["prodigal son", "the lost son", "lost son"] },
+        { level: 2, question: "In the parable, this traveler stopped to help a beaten man.", answer: "The Good Samaritan", hint: "Two others walked right by.", accept: ["good samaritan", "samaritan"] },
+        { level: 3, question: "Jesus said faith as small as this seed can move mountains.", answer: "Mustard seed", hint: "It’s also a hot dog topping.", accept: ["mustard"] },
+        { level: 3, question: "The walls of this city fell after Israel marched around it.", answer: "Jericho", hint: "They marched for seven days.", accept: [] },
+        { level: 3, question: "The bread God sent from heaven to feed Israel in the desert.", answer: "Manna", hint: "It starts with M.", accept: ["mana"] },
+        { level: 4, question: "Ravens brought food to this prophet.", answer: "Elijah", hint: "He later rode to heaven in a whirlwind.", accept: ["elias"] },
+        { level: 4, question: "The Syrian commander who was healed after washing seven times in the Jordan.", answer: "Naaman", hint: "He had leprosy.", accept: ["naman"] },
+        { level: 4, question: "In a parable, half of these ten people forgot extra oil for their lamps.", answer: "The ten virgins", hint: "They were waiting for the bridegroom.", accept: ["ten virgins", "virgins", "bridesmaids", "ten bridesmaids", "10 virgins"] },
+        { level: 5, question: "The prophet who made an iron axe head float.", answer: "Elisha", hint: "He took over from Elijah.", accept: ["eliseus"] },
+        { level: 5, question: "The synagogue leader whose 12-year-old daughter Jesus brought back to life.", answer: "Jairus", hint: "His name starts with J.", accept: [] },
+        { level: 5, question: "Paul was bitten by a snake on this island and wasn’t hurt.", answer: "Malta", hint: "It’s now a small country near Italy.", accept: ["melita"] }
+      ]
+    },
+    {
+      name: "Heroes of the Bible", group: "Faith",
+      questions: [
+        { level: 1, question: "He built the ark.", answer: "Noah", hint: "It rained for 40 days.", accept: [] },
+        { level: 1, question: "He beat Goliath with a sling and a stone.", answer: "David", hint: "He later became king.", accept: ["king david"] },
+        { level: 1, question: "He spent a night in a den of lions.", answer: "Daniel", hint: "An angel shut the lions’ mouths.", accept: [] },
+        { level: 2, question: "His great strength was tied to his long hair.", answer: "Samson", hint: "Delilah tricked him.", accept: ["sampson"] },
+        { level: 2, question: "His father gave him a colorful coat, and his brothers sold him.", answer: "Joseph", hint: "He became a ruler in Egypt.", accept: [] },
+        { level: 2, question: "The first woman in the Bible.", answer: "Eve", hint: "Her husband was Adam.", accept: [] },
+        { level: 3, question: "He led Israel into the Promised Land after Moses died.", answer: "Joshua", hint: "He fought the battle of Jericho.", accept: [] },
+        { level: 3, question: "The short tax collector who climbed a tree to see Jesus.", answer: "Zacchaeus", hint: "His name starts with Z.", accept: ["zaccheus", "zacheus"] },
+        { level: 3, question: "The wise king who asked God for wisdom instead of riches.", answer: "Solomon", hint: "He was David’s son.", accept: ["king solomon"] },
+        { level: 4, question: "The only woman who was a judge of Israel.", answer: "Deborah", hint: "She held court under a palm tree.", accept: ["debra"] },
+        { level: 4, question: "He defeated the Midianites with only 300 men.", answer: "Gideon", hint: "Hotel-room Bibles carry his name.", accept: [] },
+        { level: 4, question: "She stayed with her mother-in-law and became David’s great-grandmother.", answer: "Ruth", hint: "Naomi was her mother-in-law.", accept: [] },
+        { level: 5, question: "The oldest person in the Bible, who lived 969 years.", answer: "Methuselah", hint: "He was Noah’s grandfather.", accept: ["methusela", "methusalah"] },
+        { level: 5, question: "In Genesis, he “walked with God” and then was no more, because God took him.", answer: "Enoch", hint: "He was Methuselah’s father.", accept: [] },
+        { level: 5, question: "The follower who sold a field and gave the money to the apostles, and later traveled with Paul.", answer: "Barnabas", hint: "His name means “son of encouragement.”", accept: ["joseph barnabas"] }
+      ]
     }
   ],
 

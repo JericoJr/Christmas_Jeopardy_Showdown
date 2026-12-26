@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612261700-s1"></script>
-<script src="questions.js?v=202612261700-s1"></script>
+<script src="images.js?v=202612261730-h1"></script>
+<script src="questions.js?v=202612261730-h1"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -141,14 +141,13 @@ label,.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:va
 .lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
 @media (max-width:700px){.lobby{grid-template-columns:minmax(0,1fr)}}
 /* phones (host on an iPhone): whole words in category names, a smaller picture, and score buttons pinned to the bottom */
-.quickbar{display:none}
+.quickbar{display:flex;flex-wrap:wrap;position:sticky;bottom:0;z-index:2;gap:8px;padding:10px;margin:0 -4px;background:rgba(5,20,16,.97);border-top:1px solid rgba(255,255,255,.12);border-radius:12px 12px 0 0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.quickbar button{flex:1;min-height:52px;padding:6px 10px;font-size:17px;white-space:nowrap}
 @media (max-width:600px){
   .cat{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto;font-size:10px;letter-spacing:0;padding:3px;min-height:56px}
   .board{gap:4px;padding:22px 4px 4px}
-  .ov-in .artbox{max-width:min(100%,46vh)}
   .overlay{background:#05140f}
-  .quickbar{display:flex;position:sticky;bottom:0;z-index:2;gap:8px;padding:10px;margin:0 -4px;background:rgba(5,20,16,.97);border-top:1px solid rgba(255,255,255,.12);border-radius:12px 12px 0 0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
-  .quickbar button{flex:1;min-height:48px;padding:6px 8px;font-size:15px}
+  .quickbar button{min-height:48px;padding:6px 8px;font-size:15px}
 }
 .spot{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:14px;background:var(--panel)}
 .spot.mine{border:2px solid var(--gold)}
@@ -240,12 +239,26 @@ body.tuning{padding-bottom:62vh}
 .artbox.zoom svg,.artbox.zoom img{transform-origin:var(--fx) var(--fy);animation:zoomout 28s cubic-bezier(.2,.6,.3,1) forwards;animation-delay:var(--zd,0s)}
 .ddwager{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
 .ddwager b{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,9vw,96px);color:var(--gold);line-height:1}
-.catpick button.off{opacity:.5;text-decoration:line-through}
+.catpick button.off{opacity:.5}.catpick button.off .cname{text-decoration:line-through}
+.catpick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.catpick button,.catinfo{display:flex;flex-direction:column;gap:6px;justify-content:space-between}.catinfo{background:var(--stage2);border-radius:10px;padding:10px 14px}.cname{font-weight:700}
+.ccount{display:flex;flex-direction:column;gap:4px;font-weight:600}.ctot{font-size:12px;opacity:.8}.cvals{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cvals>span{display:flex;flex-direction:column;line-height:1.15;border-radius:6px;padding:3px 0;background:rgba(0,0,0,.18)}.cvals small{font-size:10px;opacity:.8}.cvals .none{opacity:.45}
+.overlay .artbox{max-width:min(100%,38vh)}.overlay .artbox~.flip .face{min-height:120px;padding:16px}.overlay .order .olab{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;z-index:60;max-width:90vw}
 .spotdd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;min-height:28px}
 .spotdd>summary::-webkit-details-marker{display:none}
 .spotdd:not([open]){padding-top:10px;padding-bottom:10px;gap:0}
-.spotdd .spotsum{flex:1;min-width:0}.spotdd .spotchev{transition:transform .2s;opacity:.7}.spotdd[open] .spotchev{transform:rotate(180deg)}
+.spotdd .spotsum{flex:1;min-width:0}.spotdd .spotchev{transition:transform .2s;opacity:.7}.spotdd[open]>summary>.spotchev{transform:rotate(180deg)}
+.setdd{border-color:rgba(255,207,92,.45)}.setdd .spotdd{background:var(--panel);padding:10px 14px;border-radius:12px;gap:0}.setdd .card .card{background:var(--stage2)}
+.setdd>summary{font-size:17px}
+.optgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.optgrid button{text-align:left;display:flex;justify-content:space-between;gap:10px}.optgrid button b{color:var(--muted)}.optgrid button[aria-pressed=true] b{color:var(--good)}
+.stickbar{position:sticky;bottom:0;z-index:3;background:rgba(8,28,23,.97);border-top:1px solid var(--line);margin:0 -8px;padding:10px 8px max(10px,env(safe-area-inset-bottom,0px));border-radius:12px 12px 0 0}
+.hosttop{gap:8px 10px}.hosttop h1{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,3vw,30px);line-height:1.1}
+/* host board: sized to the screen so every clue fits without scrolling */
+.hostboard .tile{aspect-ratio:auto;height:clamp(44px,calc((100vh - 400px)/5),104px);font-size:clamp(18px,min(4.4vw,5vh),46px)}
+.hostboard .cat{min-height:46px}.hostboard .board{padding-top:24px}
+.hostboard~.scores .team{padding:8px 10px}.hostboard~.scores .sc{font-size:24px}
+.wrap:has(.hostboard){gap:10px}
 .volrow{display:grid;grid-template-columns:minmax(110px,auto) 1fr 48px;align-items:center;gap:10px}.volrow input{padding:0;width:100%}.volrow b{text-align:right;font-variant-numeric:tabular-nums}
 .tvsize{display:inline-flex;align-items:center;gap:4px}.tvsize .btn-sm{min-width:32px;padding:4px 8px}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -411,7 +424,7 @@ function randomCats(mode){const lv=LEVELS[mode]||LEVELS.all,last=new Set(store.g
   let pool=inMix();for(const need of [5,4,3]){const ok=pool.filter(b=>exactRows(b,lv)>=need);if(ok.length>=5){pool=ok;break}}
   const picks=[];
   const take=gs=>{let c=pool.filter(b=>!picks.includes(b)&&(!gs||gs.includes(b.group)));if(!c.length)return false;const fresh=c.filter(b=>!last.has(b.name));picks.push(rnd(fresh.length?fresh:c));return true};
-  const plan=[...(pool.some(b=>b.group==='Added by us')?[['Added by us']]:[]),['Songs'],Math.random()<.5?['Christmas']:['Faith'],['Filipino'],['General'],['General']];
+  const plan=[...(pool.some(b=>b.group==='Added by us')?[['Added by us']]:[]),['Songs'],['Christmas'],['Faith'],['Filipino','General'],['General']];
   plan.forEach(g=>{if(picks.length<5)take(g)});while(picks.length<5&&(take(['General','Christmas','Filipino','Faith'])||take(null)));
   return shuffle(picks.map(b=>b.id)).slice(0,5)}
 /* remember which questions this device already used, so the next game on the same night is different */
@@ -622,7 +635,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612261700-s1';
+const APP_VERSION='202612261730-h1';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -637,7 +650,9 @@ const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement
 function toggleFull(){const d=document,el=d.documentElement;try{if(isFull()){const x=d.exitFullscreen||d.webkitExitFullscreen;x&&x.call(d)}else{const r=el.requestFullscreen||el.webkitRequestFullscreen;const pr=r&&r.call(el);pr&&pr.catch&&pr.catch(()=>{})}}catch{}}
 document.addEventListener('fullscreenchange',()=>render());document.addEventListener('webkitfullscreenchange',()=>render());
 /* remember whether the Spotify dropdown is open, so it stays that way when the screen updates */
-document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='spotcard')spotOpen=t.open;if(t.id==='volcard')volOpen=t.open;if(t.id==='tplcard')tplOpen=t.open;if(t.id==='netcard')netOpen=t.open;if(t.id==='tvspot'){D.spotOpen=t.open;saveDisplay()}},true);let view='role',edit=null,editFrom='setup',confirmDel=false,peek=false,showLobby=false,confirmNew=false,confirmRm=null,confirmEnd=false,ended=false;
+const ddOpen={};
+const menu=(k,summary,body)=>spotDD('dd-'+k,!!ddOpen['dd-'+k],summary,false,body);
+document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id||!t.isConnected)return;if(t.id.startsWith('dd-'))ddOpen[t.id]=t.open;if(t.id==='spotcard')spotOpen=t.open;if(t.id==='volcard')volOpen=t.open;if(t.id==='tplcard')tplOpen=t.open;if(t.id==='netcard')netOpen=t.open;if(t.id==='tvspot'){D.spotOpen=t.open;saveDisplay()}},true);let view='role',edit=null,editFrom='setup',confirmDel=false,peek=false,showLobby=false,confirmNew=false,confirmRm=null,confirmEnd=false,ended=false;
 let P=Object.assign({pid:uid(),name:'',code:'',step:'code'},store.get('xjs.player',{}));
 let D=Object.assign({code:'',step:'code'},store.get('xjs.display',{}));
 let PS=null,PSkey='',pDraft={wager:'',ans:'',fans:'',team:''},pTimer={end:0,left:0,run:false,len:1},pSent={buzz:-1,ans:-1,wager:-1,fans:-1};
@@ -1522,7 +1537,10 @@ function roleHTML(){
   <div class="card note" style="gap:6px"><b style="color:var(--text)">How it works</b>Host on a tablet, open “Show the board” on the laptop connected to the TV, and players scan the QR code with any phone. No accounts or apps needed. Keep the host’s screen open during the game; it runs the game for everyone.</div>`;
 }
 function segHTML(key,opts){return `<div class="seg" role="group">${opts.map(([v,l])=>`<button class="${setup.settings[key]===v?'sel':''}" data-act="set" data-k="${key}" data-v="${esc(JSON.stringify(v))}">${esc(l)}</button>`).join('')}</div>`}
-function grouped(btn){return ['Added by us','Christmas','Songs','Faith','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i).map(g=>{const l=BANK.filter(b=>b.group===g);return l.length?`<div class="opt"><span class="lbl">${esc(g)}</span><div class="catpick">${l.map(btn).join('')}</div></div>`:''}).join('')}
+/* how many questions a category has, in total and for each value */
+function catCount(b){const n=VALUES.map((_,i)=>b.q.filter(q=>Math.min(5,q[0])===i+1).length),k=b.q[0]&&(b.clipByRow||b.q.some(q=>q[5]))?'songs':'questions';
+  return `<span class="ccount"><span class="ctot">${b.q.length} ${k}</span><span class="cvals" aria-label="${VALUES.map((v,i)=>`${n[i]} for ${v} points`).join(', ')}">${VALUES.map((v,i)=>`<span class="${n[i]?'':'none'}"><small>${v}</small>${n[i]}</span>`).join('')}</span></span>`}
+function grouped(btn,on){return ['Added by us','Christmas','Faith','Songs','Filipino','General',...new Set(BANK.map(b=>b.group))].filter((g,i,all)=>all.indexOf(g)===i).map(g=>{const l=BANK.filter(b=>b.group===g),n=l.filter(on).length;return l.length?menu('cat-'+g.replace(/\W/g,''),`${esc(g==='Faith'?'Christian':g)} <span class="muted" style="font-weight:400">· ${n} of ${l.length} chosen · ${l.reduce((a,b)=>a+b.q.length,0)} questions</span>`,`<div class="catpick">${l.map(btn).join('')}</div>`):''}).join('')}
 function setupHTML(){
   const st=setup.settings;
   return `${header('Create a game')}<div class="row"><div class="spacer"></div>${musicBtn()}</div>
@@ -1540,11 +1558,11 @@ function setupHTML(){
     ${setup.source==='bank'?`
       <span class="note">Every new game pulls fresh random questions from a bank of ${BANK.reduce((s,b)=>s+b.q.length,0)} questions, each with a hint.</span>
       <div class="chips">${PRESETS.map(p=>`<button class="chip ${setup.preset===p.id?'sel':''}" data-act="preset" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>
-      ${setup.preset==='pick'?`<span class="lbl">Pick 5 categories (${setup.pick.length}/5)</span>${grouped(b=>`<button class="${setup.pick.includes(b.id)?'sel':''}" data-act="pickcat" data-v="${b.id}">${esc(b.name)}</button>`)}${setup.pick.length?`<div class="card" style="gap:8px">${tplSaveHTML('pick',setup.pick.length)}<span class="note">A template can have fewer than 5; the rest are filled with random categories. Templates are saved on this device.</span></div>`:''}`:setup.preset==='tpl'?tplListHTML():
-`<span class="note">Every random board mixes a song category, Christmas or Bible, Filipino and general trivia, plus one of the categories you’ve added. Questions you’ve already played are saved for last.</span>
-      <details class="card catfilter" ${(setup.skip||[]).length?'open':''}><summary class="eyebrow" style="cursor:pointer">Categories in the mix: ${mixN()} of ${BANK.length}${(setup.skip||[]).length?` · ${setup.skip.length} left out`:' · all included'}</summary>
+      ${setup.preset==='pick'?`<span class="lbl">Pick 5 categories (${setup.pick.length}/5)</span>${grouped(b=>`<button class="${setup.pick.includes(b.id)?'sel':''}" data-act="pickcat" data-v="${b.id}"><span class="cname">${esc(b.name)}</span>${catCount(b)}</button>`,b=>setup.pick.includes(b.id))}${setup.pick.length?`<div class="card" style="gap:8px">${tplSaveHTML('pick',setup.pick.length)}<span class="note">A template can have fewer than 5; the rest are filled with random categories. Templates are saved on this device.</span></div>`:''}`:setup.preset==='tpl'?tplListHTML():
+`<span class="note">Every random board has a song category, a Christmas one, a Christian one, and general or Filipino trivia, plus one of the categories you’ve added. Questions you’ve already played are saved for last.</span>
+      <details class="card catfilter" id="dd-mix" ${ddOpen['dd-mix']?'open':''}><summary class="eyebrow" style="cursor:pointer">Categories in the mix: ${mixN()} of ${BANK.length}${(setup.skip||[]).length?` · ${setup.skip.length} left out`:' · all included'}</summary>
         <span class="note">Everything is included by default. Tap a category to leave it out of the random draw; tap again to bring it back.${mixN()<5?' <b class="no">Keep at least 5 in the mix.</b>':''}</span>
-        ${grouped(b=>{const off=(setup.skip||[]).includes(b.name);return `<button class="${off?'off':'sel'}" data-act="skipcat" data-v="${esc(b.name)}" aria-pressed="${!off}">${off?'✕ ':'✓ '}${esc(b.name)}</button>`})}
+        ${grouped(b=>{const off=(setup.skip||[]).includes(b.name);return `<button class="${off?'off':'sel'}" data-act="skipcat" data-v="${esc(b.name)}" aria-pressed="${!off}"><span class="cname">${off?'✕ ':'✓ '}${esc(b.name)}</span>${catCount(b)}</button>`},b=>!(setup.skip||[]).includes(b.name))}
         <div class="row"><button class="btn-sm" data-act="skip-none" ${(setup.skip||[]).length?'':'disabled'}>Include all</button><button class="btn-sm btn-ghost" data-act="skip-songs">Leave out song categories</button></div>
       </details>`}
       <span class="note">${BANK.length} categories loaded. Add your own below.</span>
@@ -1554,8 +1572,7 @@ function setupHTML(){
       :`<span class="note">No saved games yet. Write one from scratch, or start a game from the bank and tap “Edit questions” to save your own copy.</span><div><button class="btn-sm" data-act="ed-new">Write a game from scratch</button></div>`}`}
   </div>
   ${setup.source==='bank'?bankCardHTML():''}
-  <div class="card">
-    <h2>3. How to play</h2>
+  <details class="card spotcard spotdd" id="dd-how" ${ddOpen['dd-how']?'open':''}><summary><span class="spotsum"><h2>3. Rules</h2><span class="muted" style="font-weight:400">${st.rules==='order'?'Team Order':'Classic Jeopardy'} · ${st.mode==='buzz'?'buzz in':'teams take turns'} · ${st.timer}s timer · ${st.dd?st.dd+' Daily Double'+(st.dd>1?'s':''):'no Daily Doubles'}</span></span><span class="spotchev" aria-hidden="true">▾</span></summary><div class="col" style="gap:12px;margin-top:10px">
     <div class="opt"><span class="lbl">Difficulty</span><span class="note">Every game uses the same scale: <b>100</b> is easy, <b>300</b> takes some thought, and <b>400</b> and <b>500</b> are tough.</span></div>
     <div class="opt"><span class="lbl">Game style</span>${segHTML('rules',[['classic','Classic Jeopardy'],['order','Team Order']])}
       <span class="note">${st.rules==='order'?'<b>Team Order:</b> teams take turns picking in order, no matter who answers. If a team misses, you can pass the question once. Wrong answers only lose points if you turn that on below.':'<b>Classic Jeopardy:</b> the real show’s rules. Right answers earn the points and that team picks next. Wrong answers lose the points and the question moves to the next team. Each team gets one try. If nobody gets it, no one earns the points and the next team in order picks.'}</span></div>
@@ -1572,9 +1589,9 @@ function setupHTML(){
     <label class="toggle"><input type="checkbox" id="opt-hh" data-opt="hintHalf" ${st.hintHalf?'checked':''}>Using a hint makes the clue worth half</label>
     ${st.rules==='order'?`<label class="toggle"><input type="checkbox" id="opt-wl" data-opt="wrongLose" ${st.wrongLose?'checked':''}>Wrong answers lose points</label>`:''}
     <div class="opt"><span class="lbl">Daily Doubles</span>${segHTML('dd',[[0,'None'],[1,'1'],[2,'2']])}</div>
-  </div>
+  </div></details>
   ${confirmNew?`<div class="confirm row"><span style="flex:1">This ends the game in progress. Start a new one?</span><button class="btn-sm" data-act="new-no">Keep playing</button><button class="btn-sm btn-bad" data-act="new-yes">Start new game</button></div>`:''}
-  <div class="row"><button class="btn-ghost" data-act="go-role">Back</button><div class="spacer"></div>${S?'<button data-act="resume">Resume current game</button>':''}<button class="btn-gold" data-act="create" ${canCreate()?'':'disabled'}>Create game</button></div>`;
+  <div class="row stickbar"><button class="btn-ghost" data-act="go-role">Back</button><div class="spacer"></div>${S?'<button data-act="resume">Resume current game</button>':''}<button class="btn-gold" data-act="create" ${canCreate()?'':'disabled'}>Create game</button></div>`;
 }
 const mixN=()=>inMix().length;
 function canCreate(){if(BANK.length<5&&setup.source==='bank')return false;if(setup.source==='custom')return !!custom.find(x=>x.id===setup.customId);if(setup.preset==='pick')return setup.pick.length===5;if(setup.preset==='tpl')return !!curTpl();return mixN()>=5}
@@ -1684,59 +1701,48 @@ function joinCardHTML(){return `<div class="card"><div class="lobby">
       <span class="note"><b style="color:var(--text)">TV board:</b> on the laptop connected to the TV, open this site, tap <b>Show the board</b> and enter ${esc(S.code)}.</span></div>
   </div></div>`}
 function lobbyHTML(inOverlay){const tm=byTeams();
-  const mode=inOverlay?'':`<div class="card"><div class="row"><h2 style="flex:1;min-width:0">${tm?'👥 Teams mode':'📱 Phones mode'}</h2><button class="btn-sm" data-act="play" data-v="${tm?'players':'teams'}">${tm?'Switch to Phones':'Switch to Teams'}</button></div>
-    <span class="note">${tm?'No phones needed. Add your teams and start. You pick the clues and score the answers from here.':'People join on their phones, or you add them below. Names are optional.'}</span></div>`;
-  const teams=`<div class="card"><div class="row"><h2>Teams</h2><div class="spacer"></div><span class="muted">${S.teams.length} team${S.teams.length===1?'':'s'}</span></div>
+  const teams=`<div class="card"><div class="row"><h2>${tm?'👥 Teams':'📱 Players & teams'}</h2><span class="muted">${S.teams.length} team${S.teams.length===1?'':'s'}</span><div class="spacer"></div>${inOverlay?'':`<button class="btn-sm btn-ghost" data-act="play" data-v="${tm?'players':'teams'}">${tm?'Switch to Phones':'Switch to Teams'}</button>`}</div>
     <div id="lobbyteams" class="col">${lobbyTeamsHTML()}</div>
     <div class="row"><button class="btn-gold" data-act="quick-teams" data-n="1" ${S.teams.length>=16?'disabled':''}>＋1 team</button>${S.teams.length>=16?'<span class="note">16 teams is the most the board can show.</span>':''}</div>
     <div id="lobbymix" class="col">${lobbyMixHTML()}</div></div>`;
   const join=tm?`<div class="card codecard"><div class="col" style="gap:2px"><span class="eyebrow">Game code</span><div class="code">${esc(S.code)}</div></div>
       <span class="codehow">On the laptop or TV, open this site, tap <b>Show the board</b> and enter this code.</span></div>`:joinCardHTML();
-  return `${join}${mode}${teams}
-  <div class="row">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><button data-act="bk-open">➕ Add questions</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-bad btn-sm" data-act="end-game">End game</button><button class="btn-gold" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>
-  ${confirmEnd?endConfirmHTML():''}`;
+  return `${join}${teams}${inOverlay?'':hostSettings()}
+  ${confirmEnd?endConfirmHTML():''}
+  <div class="row stickbar">${inOverlay?'<button class="btn-gold" data-act="hide-lobby">Back to the board</button>':`<button class="btn-ghost" data-act="go-setup">Change setup</button><button class="btn-ghost" data-act="end-game">End game</button><div class="spacer"></div><span class="note">${esc(startProblem())}</span><button class="btn-gold" style="font-size:18px;padding:12px 22px" data-act="begin" ${startProblem()?'disabled':''}>Start the game</button>`}</div>`;
 }
+/* everything that isn't needed to run a clue lives in this one menu */
+function hostSettings(){const g=S.game,lob=S.phase==='lobby',sw=(act,label,on)=>`<button data-act="${act}" aria-pressed="${!!on}">${label}<b>${on?'On':'Off'}</b></button>`;
+  const spot=spotState(),ps=playersHTML(),dds=S.dds.length;
+  return `<details class="card spotcard spotdd setdd" id="dd-set" ${ddOpen['dd-set']?'open':''} style="gap:8px"><summary><span class="spotsum">⚙️ Settings <span class="muted" style="font-weight:400">· sound on ${tvOut()?'the TV board':'this device'}${spot==='premium'||spot==='full'?' · Spotify <b class="ok">✓</b>':''}</span></span><span class="spotchev" aria-hidden="true">▾</span></summary><div class="col" style="gap:8px;margin-top:10px">
+    ${volHTML()}${spotifyCardHTML()}
+    ${menu('opts','🎮 Game options',`<div class="optgrid">${sw('music','Theme music',S.music)}${sw('tmusic','Timer music',S.tmusic!==false)}${sw('sound','All sound',S.sound!==false)}${sw('autoplay','Song clips start by themselves',S.settings.autoplay)}${sw('auto-timer','Timer starts by itself',S.settings.autoTimer)}${sw('tv','Hide answers on this screen',S.tv)}</div>
+      <span class="note">${classic()?'Classic Jeopardy':'Team Order'} · ${S.settings.mode==='turns'?'next team steals':'buzz-in'} · ${S.settings.answers==='typed'?'typed answers'+(S.settings.auto?', auto-scored':''):'answers out loud'}${!lob&&dds?` · ${dds===1?'1 Daily Double':dds+' Daily Doubles'} hidden`:''}</span>
+      ${tvOut()?'':musicControlsHTML()}`)}
+    ${menu('board','📝 Board & questions',`<div class="row"><button class="btn-sm" data-act="bk-open">➕ Add questions & categories</button><button class="btn-sm" data-act="ed-host">Edit this board</button><button class="btn-sm" data-act="tuner">Song Tuner</button></div>
+      ${g.cats.every(c=>BANK.some(b=>b.name===c.name))?`<div class="catpick">${g.cats.map(c=>`<div class="catinfo"><span class="cname">${esc(c.name)}</span>${catCount(BANK.find(b=>b.name===c.name))}</div>`).join('')}</div>${tplSaveHTML('host',5)}`:''}`)}
+    ${menu('screen','📺 Screen',`<div class="row">${tvSizeCtl()}${canFull()?`<button class="btn-sm" data-act="fs">${isFull()?'Exit full screen':'⛶ Full screen'}</button>`:''}</div>`)}
+    ${lob||(byTeams()&&!Object.keys(S.members).length)?'':menu('players','👥 Players',`<div id="plist">${ps}</div>`)}
+    ${netHTML()}</div></details>`}
 function hostHTML(){
   const g=S.game;
-  if(S.phase==='lobby')return `<div class="row"><div><div class="eyebrow">Christmas Jeopardy Showdown · lobby</div><h1 style="font-family:var(--f-display);font-weight:400;font-size:clamp(24px,4vw,38px)">${esc(g.title)}</h1></div><div class="spacer"></div>${tvSizeCtl()}${canFull()?`<button class="btn-sm" data-act="fs">${isFull()?'Exit full screen':'⛶ Full screen'}</button>`:''}<div id="conn">${connHTML()}</div></div>${lobbyHTML(false)}<div class="eyebrow" style="margin-top:8px">Sound & connections</div>${spotifyCardHTML()}${volHTML()}${netHTML()}`;
+  if(S.phase==='lobby')return `<div class="row hosttop"><h1 style="flex:1;min-width:0">${esc(g.title)}</h1><div id="conn">${connHTML()}</div></div>${lobbyHTML(false)}`;
   const allUsed=S.used.every(c=>c.every(Boolean));
-  return `<div class="row"><div><div class="eyebrow">Christmas Jeopardy Showdown · host</div><h1 style="font-family:var(--f-display);font-weight:400;font-size:clamp(24px,4vw,38px)">${esc(g.title)}</h1></div><div class="spacer"></div>
-    <button class="codebtn" data-act="show-lobby" aria-label="Game code ${esc(S.code)}. Open teams and join info"><small>Code</small>${esc(S.code)}</button>${tvSizeCtl()}${canFull()?`<button class="btn-sm" data-act="fs">${isFull()?'Exit full screen':'⛶ Full screen'}</button>`:''}<div id="conn">${connHTML()}</div></div>
-  ${spotifyCardHTML()}${volHTML()}${netHTML()}
+  return `<div class="row hosttop"><button class="codebtn" data-act="show-lobby" aria-label="Game code ${esc(S.code)}. Open teams and join info"><small>Code</small>${esc(S.code)}</button><h1 style="flex:1;min-width:0">${esc(g.title)}</h1><div id="conn">${connHTML()}</div></div>
+  ${hostSettings()}
   ${firstHTML(S.first&&Date.now()-S.first.at<4500?(S.teams[S.first.t]||{}).name:'')}
   ${orderHTML(orderState())}
-  <div class="turnbar"><span class="eyebrow">${classic()?'In control':'Picking now'}</span><b>${esc(S.teams[S.turn]?.name||'No teams yet')}</b><span class="spacer"></span><span class="note">${classic()?'Classic Jeopardy':'Team Order'} · ${esc(LEVEL_NAMES[S.settings.level]||'All levels')} · ${S.settings.mode==='turns'?'next team steals':'buzz-in'} · ${S.settings.answers==='typed'?'typed answers'+(S.settings.auto?', auto-scored':''):'answers out loud'}</span></div>
-  <div class="row"><button class="btn-sm ${S.settings.autoTimer?'':'btn-ghost'}" data-act="auto-timer" aria-pressed="${!!S.settings.autoTimer}">⏱ Auto-start timer: ${S.settings.autoTimer?'on':'off'}</button><span class="note">${S.settings.autoTimer?'The timer starts by itself when a question opens.':'The timer waits until you tap Start timer.'}</span></div>
+  <div class="hostboard">${boardHTML(g.cats,S.used,true,S.marks,S.lastMark)}</div>
   <div class="scores" id="scores">${scoresInner(true)}</div>
-  ${boardHTML(g.cats,S.used,true,S.marks,S.lastMark)}
-  <div class="row">
-    <button class="${allUsed?'btn-gold':''}" data-act="final">Final round</button>
-    <button data-act="tv" aria-pressed="${S.tv}">${S.tv?'Hide answers: on':'Hide answers: off'}</button>
-    <button data-act="music" aria-pressed="${!!S.music}">${S.music?'Background music: on':'Background music: off'}</button>
-    <button data-act="autoplay" aria-pressed="${!!S.settings.autoplay}">${S.settings.autoplay?'Clip autoplay: on':'Clip autoplay: off'}</button>
-    <button data-act="tmusic" aria-pressed="${S.tmusic!==false}">${S.tmusic!==false?'Timer music: on':'Timer music: off'}</button>
-    <button data-act="sound" aria-pressed="${S.sound!==false}">${S.sound!==false?'Sounds: on':'Sounds: off'}</button>
-    <span class="pill" id="audiowhere" title="Where music, sounds and song clips play">${audioWhere()}</span>
-    <button data-act="bk-open">➕ Add questions & categories</button>
-    <button data-act="ed-host">Edit this board</button>
-    <button data-act="tuner">Song Tuner</button>
-    <div class="spacer"></div><button class="btn-ghost" data-act="go-setup">New game</button><button class="btn-bad" data-act="end-game">End game</button>
-  </div>
+  <div class="row"><button class="${allUsed?'btn-gold':''}" data-act="final">Final round</button><button class="btn-ghost" data-act="show-lobby">Teams</button><div class="spacer"></div><button class="btn-ghost" data-act="go-setup">New game</button><button class="btn-bad" data-act="end-game">End game</button></div>
   ${confirmEnd?endConfirmHTML():''}
-  <div class="note">${S.tv?'Answers and hints are hidden on this screen until you reveal them. Use “Peek” to check privately.':'Answers show on this screen. If this screen is ever on the TV, turn on “Hide answers”.'}${S.dds.length?` ${S.dds.length===1?'A Daily Double is':'Two Daily Doubles are'} hidden on the board.`:''}</div>
-  ${g.cats.every(c=>BANK.some(b=>b.name===c.name))?`<details class="card" id="tplcard" ${tplOpen?'open':''}><summary class="eyebrow" style="cursor:pointer">⭐ Save this board’s categories as a template</summary><span class="note">${esc(g.cats.map(c=>c.name).join(' · '))}</span>${tplSaveHTML('host',5)}</details>`:''}
-  <details class="card"><summary class="eyebrow" style="cursor:pointer">Music & sounds</summary>
-    <span class="note">${tvOut()?'Music and sounds play on the TV board.':'Music and sounds play on this device.'} The theme plays in the lobby, on the board and between questions, and stops while a question is open. Suspenseful timer music plays while the timer runs, and everything goes quiet for questions that need sound. The only sound effects are for correct and wrong answers.</span>
-    ${tvOut()?'':musicControlsHTML()}</details>
-  ${byTeams()&&!Object.keys(S.members).length?'':`<div class="card" style="gap:6px"><div class="eyebrow">Players</div><div id="plist">${playersHTML()}</div></div>`}
   ${showLobby?`<div class="overlay" role="dialog" aria-label="Teams and join info"><div class="ov-in">${lobbyHTML(true)}</div></div>`:''}
   ${S.phase==='clue'||S.phase==='dd'?clueOverlay():''}
   ${S.phase.startsWith('final')||S.phase==='over'?finalOverlay():''}`;
 }
 function timerHTML(){
   const left=tLeft(),run=S.tmr.run;
-  return `<div class="row"><div class="timer"><i id="tbar" class="${left<=5000?'low':''}" style="width:${100*left/(S.tmr.len||1)}%"></i></div><span class="ttext" id="ttext">${Math.ceil(left/1000)}s</span></div>
-  <div class="row">${run?'<button class="btn-sm" data-act="t-pause">Pause timer</button>':left>0&&left<S.tmr.len?'<button class="btn-sm btn-gold" data-act="t-resume">Resume timer</button>':'<button class="btn-sm btn-gold" data-act="t-start">Start timer</button>'}<button class="btn-sm" data-act="t-reset">Reset</button><button class="btn-sm btn-ghost" data-act="auto-timer" aria-pressed="${!!S.settings.autoTimer}">Auto-start timer: ${S.settings.autoTimer?'on':'off'}</button>${S.timeUp&&!run?'<span class="no">Time’s up</span>':''}</div>`;
+  return `<div class="row"><div class="timer"><i id="tbar" class="${left<=5000?'low':''}" style="width:${100*left/(S.tmr.len||1)}%"></i></div><span class="ttext" id="ttext">${Math.ceil(left/1000)}s</span>${run?'<button class="btn-sm" data-act="t-pause">Pause timer</button>':left>0&&left<S.tmr.len?'<button class="btn-sm btn-gold" data-act="t-resume">Resume timer</button>':'<button class="btn-sm btn-gold" data-act="t-start">Start timer</button>'}<button class="btn-sm" data-act="t-reset">Reset</button>${S.timeUp&&!run?'<span class="no">Time’s up</span>':''}</div>`;
 }
 /* the song behind a question: its Spotify clip, or the recording linked to a Finish the Lyric line */
 const songIdOf=cl=>(cl&&cl.m&&cl.m.spotify)||(cl&&cl.full)||'';
@@ -1813,25 +1819,21 @@ function clueOverlay(){
   const left=S.teams.map((_,i)=>i).filter(i=>!S.tried.includes(i)&&i!==ans);
   return `<div class="overlay" role="dialog" aria-label="Clue"><div class="ov-in">
     <div class="row"><span class="eyebrow">${esc(g.cats[c.c].name)} · ${dd?'Daily Double · wager '+val:val+' points'}${cl.from?` · from ${esc(cl.from)}`:''}</span><div class="spacer"></div>
-      ${!S.revealed&&!dd?'<button class="btn-sm btn-ghost" data-act="swap">Swap for a random question</button>':''}<button class="btn-gold" data-act="close">Back to board</button></div>
-    ${orderHTML(orderState())}${volHTML()}
+      ${!S.revealed&&!dd?'<button class="btn-sm btn-ghost" data-act="swap">Swap for a random question</button>':''}</div>
+    ${orderHTML(orderState())}
     ${cl.img?picHTML(cl.img,0,0):''}
     ${flipHTML(Object.assign({key:'c'+g.cats[c.c].name+cl.q+c.r,back:isBack(),act:'flip',answer:S.revealed?(cl.a||'(see questions.js)'):null,
       front:`${cl.m?'<div class="cliptag">♪ Audio clip</div>':''}<div class="clue ${cl.emoji?'emojiq':''}">${clueText(cl.q)}</div>${cl.img&&S.cur.r>=3&&!S.revealed?'<div class="note" style="color:inherit">The TV starts zoomed in on this picture and slowly zooms out.</div>':''}${S.hint&&cl.h?`<div class="hint">Hint: ${esc(cl.h)}</div>`:''}`},verdictOf(S.scored,S.teams.map(t=>t.name),val,S.revealed)))}
     ${answerBox(cl.a||'(see questions.js)')}
-    ${cl.m?`<div class="row"><span class="note" style="flex:1;min-width:0">♪ This clue has ${cl.m.spotify?'a Spotify clip':'an audio clip'} · <b>${audioWhere()}</b>. Tap Play clip when you’re ready; it plays ${tvOut()?'on the TV board':'on this device'}.${cl.m.spotify?' The TV board’s browser should be logged into Spotify for full songs.':''}</span></div><div class="row"><span class="pill" id="clipstat" aria-live="polite">${esc(clipStatusText())}</span>
+    ${cl.m?`<div class="row"><span class="pill" id="clipstat" aria-live="polite">${esc(clipStatusText())}</span>
       ${clipState()==='playing'?'<button class="btn-sm" data-act="clip-pause">❚❚ Pause</button>':clipState()==='paused'?'<button class="btn-sm btn-gold" data-act="clip-resume">▶ Resume</button>':''}
-      <button class="btn-sm ${clipState()==='idle'?'btn-gold':''}" data-act="clip-play">${clipState()==='idle'?'▶ Play clip':'↺ Play from the start'}</button><button class="btn-sm" data-act="clip-stop">■ Stop</button></div>
+      <button class="${clipState()==='idle'?'btn-gold':'btn-sm'}" data-act="clip-play">${clipState()==='idle'?'▶ Play clip':'↺ Play from the start'}</button><button class="btn-sm" data-act="clip-stop">■ Stop</button><span class="note">Plays on ${tvOut()?'the TV board':'this device'}</span></div>
 `:''}
     ${S.revealed?'':hintRow(cl.h)}
-    ${songPlayer(cl)}
-    ${cl.song&&cl.m&&cl.m.spotify?`<span class="note">${tvOut()?'The song plays on the TV board only. Nothing plays on this device.':'Clips play on this device.'} The TV shows the Spotify song card when you reveal the answer.</span>`:''}
     ${timerHTML()}
     <div class="card" style="gap:10px">
       ${ans!=null?`<span class="eyebrow">Answering now</span><span class="answering">${esc(S.teams[ans].name)}</span>
-        <div class="row"><button class="btn-good ${S.scored[ans]===1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="1">Correct +${val}</button>
-        <button class="btn-bad ${S.scored[ans]===-1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="-1">Wrong${S.settings.wrongLose||dd||classic()?' −'+val:''}</button>
-        ${S.settings.allowPass!==false&&!dd&&!S.revealed&&!S.scored[ans]&&S.teams.some((_,k)=>k!==ans&&!S.tried.includes(k))?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
+        <div class="row">        ${S.settings.allowPass!==false&&!dd&&!S.revealed&&!S.scored[ans]&&S.teams.some((_,k)=>k!==ans&&!S.tried.includes(k))?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
 </div>
         ${classic()&&!dd&&!S.revealed?`<span class="note">Classic rules: a wrong answer loses ${val} points and ${mode==='turns'?(S.settings.steal==='buzz'?'the other teams can buzz in to steal':upNext()!=null?`the question goes to ${esc(S.teams[upNext()].name)}, next in order`:'no teams are left to try, so nobody earns the points and the next team in order picks'):'the other teams can buzz in'}. A right answer earns ${val} and picks next.</span>`:''}
         ${!classic()&&!dd&&!S.revealed&&!(S.passes>0)&&left.length?(mode==='turns'?`<span class="eyebrow">Pass this question to (one pass per question)</span><div class="row">${left.map(i=>`<button class="btn-sm" data-act="pass" data-i="${i}">${esc(S.teams[i].name)}</button>`).join('')}</div>`:'<div class="row"><button data-act="pass" data-i="-1">Reopen buzzers for other teams (one time)</button></div>'):''}
@@ -1843,9 +1845,10 @@ function clueOverlay(){
       ${S.tried.length?`<span class="note">Already tried: ${esc(S.tried.map(i=>S.teams[i].name).join(', '))}</span>`:''}
     </div>
     ${S.settings.answers==='typed'?`<div class="card" style="gap:8px"><div class="eyebrow">Typed answers</div><div id="answers">${answersHTML()}</div></div>`:''}
-    <details class="card"><summary class="eyebrow" style="cursor:pointer">Give or take points from any team</summary>
-      ${S.teams.map((t,i)=>`<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${t.score}</span></span><button class="btn-sm btn-good" data-act="adj" data-i="${i}" data-v="${val}">+${val}</button><button class="btn-sm btn-bad" data-act="adj" data-i="${i}" data-v="${-val}">−${val}</button></div>`).join('')}</details>
-    <div class="quickbar" role="group" aria-label="Quick controls">${ans!=null&&!S.revealed?`<button class="btn-good ${S.scored[ans]===1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="1">✓ ${esc(S.teams[ans].name)} +${val}</button><button class="btn-bad ${S.scored[ans]===-1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="-1">✗ Wrong</button>`:!S.revealed?'<button class="btn-gold" data-act="reveal">🔄 Flip card</button>':'<button data-act="flip">🔄 Flip card</button>'}<button class="${S.revealed||ans==null?'btn-gold':''}" data-act="close">Board</button></div>
+    ${cl.m&&(songIdOf(cl)||cl.m.audio)||cl.full?menu('song','🎵 Play the full song',songPlayer(cl)):''}
+    ${menu('pts','± Give or take points',`      ${S.teams.map((t,i)=>`<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${t.score}</span></span><button class="btn-sm btn-good" data-act="adj" data-i="${i}" data-v="${val}">+${val}</button><button class="btn-sm btn-bad" data-act="adj" data-i="${i}" data-v="${-val}">−${val}</button></div>`).join('')}`)}
+    ${volHTML()}
+ <div class="quickbar" role="group" aria-label="Quick controls">${ans!=null?`<button class="btn-good ${S.scored[ans]===1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="1">✓ Correct +${val}</button><button class="btn-bad ${S.scored[ans]===-1?'on-good':''}" data-act="mark" data-i="${ans}" data-s="-1">✗ Wrong${S.settings.wrongLose||dd||classic()?' −'+val:''}</button>`:''}<button data-act="${S.revealed?'flip':'reveal'}">🔄 Flip</button><button class="btn-gold" data-act="close">Back to board</button></div>
   </div></div>`;
 }
 function finalExtraHTML(){

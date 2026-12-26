@@ -17,6 +17,8 @@ A free Christmas party quiz game for everyone. The host runs it from a tablet or
 
 **Difficulty:** every category goes from **100** (easy) to **500** (hardest). The 400s and 500s are meant to be tough.
 
+**Host screen:** the board, scores and main buttons come first. Sound, Spotify, game options, board tools, screen size and connections are all inside one **⚙️ Settings** menu. On a question, **Correct**, **Wrong**, **Flip** and **Back to board** stay at the bottom of the screen.
+
 **Flip card:** each clue is a card with the answer on the back. Tap the card or **🔄 Flip to the answer**, and flip it back and forth as often as you like. The TV and phones flip with the host. The host's private answer shows under the card until the first flip.
 
 **Right and wrong:** the card turns green with the team's name for a correct answer, and flashes red for a wrong one. Back on the board, the opened door stays green with a ✓ if someone got it, or red with a ✗ if every try missed.
@@ -42,13 +44,13 @@ Added questions are kept in **`added.json`** in this repo, and everyone who open
 
 ## Categories
 
-- **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol, Christmas Scramble
+- **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol, Christmas Scramble, The First Christmas, Christmas Around the World, Christmas Traditions, Santa & His Reindeer
 - **Songs:** Name That Carol, Christmas Hits, Christmas Radio, Worship Hits, Christian Radio
-- **Faith:** What's That Verse? (King James wording), Finish the Verse, Bible or Not?, Who Said It?, Emoji Bible
+- **Faith:** What's That Verse? (King James wording), Finish the Verse, Bible or Not?, Who Said It?, Emoji Bible, Life of Jesus, Books of the Bible, Miracles & Parables, Heroes of the Bible
 - **Filipino:** Pinoy Food, Proud to Be Pinoy, Tagalog 101, Pinoy Pop Culture, Pinoy Street Food, Filipino Icons
 - **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Technology, Emoji Movies, Real or Fake?, Name That Slogan, Disney, Superheroes, Gen Z, Millennials, Boomers, Which Came First?
 
-A random board has one song category, one Christmas or Faith category, one Filipino and two general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**.
+A random board has one song category, one Christmas, one Faith (Christian), one Filipino or general, and one general. When there are categories you added, one of them takes the place of a general one. To choose all five yourself, tap **Pick my own categories**. Each category shows how many questions it has in total and for each value, 100 to 500.
 
 ### Templates
 
@@ -119,7 +121,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ### Music and sounds
 
-- **Background music:** the Jeopardy theme from Spotify plays from the setup screen on: in the lobby, on the board and between questions. It stops while a question is open and picks up where it left off. With Spotify logged in on the screen that plays the sound you get the whole song; without a login Spotify loops a short part of it. If Spotify can't play at all, the game plays its own original tune. Turn it off with the **Background music** button.
+- **Background music:** the Jeopardy theme from Spotify plays from the setup screen on: in the lobby, on the board and between questions. It stops while a question is open and picks up where it left off. With Spotify logged in on the screen that plays the sound you get the whole song; without a login Spotify loops a short part of it. If Spotify can't play at all, the game plays its own original tune. Turn it off under **⚙️ Settings → Game options → Theme music**.
 - **Spotify card (host only):** the host's lobby (and **Music & sounds**) has a Spotify card that only the host sees. Players and the TV never see it.
 - **Spotify Premium link (recommended, needs Spotify Premium):** log in once on the host device and the TV board plays the whole theme on repeat through your account, with no login needed on the TV.
   - One-time setup on the host device: go to developer.spotify.com/dashboard, tap **Create app**, paste the **Redirect URI** the card shows (for example `https://<githubusername>.github.io/Christmas_Jeopardy_Showdown/`), check **Web API** and **Web Playback SDK**, save, then copy the app's **Client ID** into the card. Then tap **Log in with Spotify**.
@@ -143,7 +145,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 
 ## Good to know
 
-- **Which screen plays the sound:** open **🔊 Sound** on the host. **Auto** uses the TV board, or the host if only the host has a working Spotify login. You can also pick **TV board** or **This device**.
+- **Which screen plays the sound:** open **⚙️ Settings → 🔊 Sound** on the host. **Auto** uses the TV board, or the host if only the host has a working Spotify login. You can also pick **TV board** or **This device**.
 - **Volume:** the host has a **🔊 Sound** dropdown (lobby, board and question screens) with three sliders: **Theme & timer music**, **Songs & clips** and **Sound effects**. They set the volume on whichever screen plays the sound, usually the TV board. Spotify's regular player doesn't let websites change its volume, so Spotify songs follow the device's own volume unless Spotify Premium is linked on that screen; with Premium linked, the theme and song clips follow the sliders (and clips play the full song through your account).
 - **Timer auto-start:** the **⏱ Auto-start timer** switch on the host board (and next to the timer on each question) turns the automatic countdown on or off. With it off, the timer waits until you tap **Start timer**.
 
