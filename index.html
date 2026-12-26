@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612261930-g1"></script>
-<script src="questions.js?v=202612261930-g1"></script>
+<script src="images.js?v=202612261935-g2"></script>
+<script src="questions.js?v=202612261935-g2"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -322,6 +322,7 @@ body.tvfit .face .verdict{font-size:clamp(18px,4.5vh,52px)}
 /* game code, first thing in the lobby and in the host's header */
 .guide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--snow);color:var(--pine);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.35}.guide .gt{flex:1;min-width:220px}.guide .gk{font-family:var(--f-display);font-size:18px;background:var(--pine);color:var(--gold);border-radius:8px;padding:4px 10px}.guide .btn-ghost{color:var(--pine);border-color:rgba(18,51,43,.4)}
 .btn-pass{background:#8fd3f4;color:#06283a;border-color:#8fd3f4;font-weight:800}.quickbar button{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.quickbar{display:grid;grid-template-columns:1fr 1fr}.quickbar button{white-space:normal;min-height:50px}}
 .tvsnd{background:#4a1d14;border:1px solid var(--bad);border-radius:12px;padding:10px 14px}
 #unlock{position:fixed;left:50%;bottom:calc(6vh + 120px);transform:translateX(-50%);z-index:50;width:min(460px,92vw);background:var(--stage2);border:2px solid var(--gold);border-radius:16px;padding:18px 20px 20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #unlock b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--gold)}#unlock.small{bottom:5vh;pointer-events:none}
@@ -641,7 +642,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612261930-g1';
+const APP_VERSION='202612261935-g2';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1893,7 +1894,7 @@ function guideStep(){const T=i=>`<b>${esc((S.teams[i]||{}).name||'')}</b>`,ph=S.
   if(ph==='clue'){const cl=curClue(),a=S.answering,w=Object.keys(S.scored).find(k=>S.scored[k]===1);
     if(S.revealed){const nx=w!=null?+w:((S.picker??S.turn)+1)%n;return `${w!=null?`${T(+w)} got it!`:'Nobody got it, so no one earns the points.'} Tap <b>Back to board</b>. ${classic()?T(w!=null?+w:nx):T(((S.picker??S.turn)+1)%n)} picks next.`}
     if(a==null)return S.buzzOpen||S.stealOpen?'Wait for a buzz, or tap the team that answers first.':'Every team has tried. Tap <b>Flip</b> to show the answer.';
-    const how=cl&&cl.m&&!((S.clip||{}).ep===S.epoch)&&clipState()==='idle'?'Tap <b>▶ Play clip</b>, then ':S.timeUp?'Time’s up. ':S.tried.length?'':'Read it out loud. ';
+    const how=cl&&cl.m&&!((S.clip||{}).ep===S.epoch)&&clipState()==='idle'?'Tap <b>▶ Play clip</b>, then ':S.timeUp?'Time’s up. ':S.tried.length||(cl&&cl.m)?'':'Read it out loud. ';
     if(isDD())return `${how}${T(a)} answers. No passing on a Daily Double: tap <b>Correct</b> or <b>Wrong</b>.`;
     if(passFlow()&&othersLeft())return S.timeUp?`Time’s up. Tap <b>Pass</b>${nextName()?` so ${T(upNext())} can try`:''}.`:`${how}${T(a)} answers. Right: tap <b>Correct</b>. Not right, or no answer: tap <b>Pass</b>. No points are lost.`;
     if(classic())return `${S.timeUp?'Time’s up. ':how}${T(a)} is the last team to try. Tap <b>Correct</b> or <b>Wrong</b>, and the answer shows.`;
