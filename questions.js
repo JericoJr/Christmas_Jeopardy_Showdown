@@ -1070,6 +1070,72 @@ window.QUESTION_BANK = {
           { level: 5, title: "8 Days of Christmas", artist: "Destiny’s Child", spotify: "https://open.spotify.com/track/7o4HtESXicUqk3oRqngIsS", accept: ["eight days of christmas"], artistLevel: 2 },
           { level: 5, title: "Thank God It’s Christmas", artist: "Queen", spotify: "https://open.spotify.com/track/2AEjZQblAZwdbcYA1qiexM", accept: ["thank god its christmas"], artistLevel: 3 }
         ]
+      },
+      {
+        name: "Christmas Radio", question: "Listen to the clip. Name this Christmas song.",
+        songs: [
+          { level: 1, title: "Jingle Bells", artist: "Michael Bublé", spotify: "https://open.spotify.com/track/4qBejt9FeqLI9blHI1Nq1x", accept: [] },
+          { level: 1, title: "Holly Jolly Christmas", artist: "Michael Bublé", spotify: "https://open.spotify.com/track/6rqn19AqjcM5wgI1hCYciJ", accept: ["a holly jolly christmas", "have a holly jolly christmas"] },
+          { level: 1, title: "White Christmas", artist: "Michael Bublé", spotify: "https://open.spotify.com/track/0EfyibRZ2FTnH00gHbCSIf", accept: [] },
+          { level: 2, title: "Santa Claus Is Coming to Town", artist: "Bruce Springsteen", spotify: "https://open.spotify.com/track/3zwjeUjzAm3rwojZNj05P6", accept: ["santa claus is comin to town"] },
+          { level: 2, title: "Grandma Got Run Over by a Reindeer", artist: "Elmo & Patsy", spotify: "https://open.spotify.com/track/49iHYFjT5yO6WEw6KerX9o", accept: ["grandma got run over"] },
+          { level: 2, title: "I’ll Be Home for Christmas", artist: "Michael Bublé", spotify: "https://open.spotify.com/track/0tXPhc8LvM4dPvoRwI66XQ", accept: ["ill be home for christmas"] },
+          { level: 3, title: "Mary, Did You Know?", artist: "Pentatonix", spotify: "https://open.spotify.com/track/4z8sz6E4YyFuEkv5o7IJni", accept: ["mary did you know"] },
+          { level: 3, title: "My Only Wish (This Year)", artist: "Britney Spears", spotify: "https://open.spotify.com/track/0YWUHZPJVg4iujddsJDwhM", accept: ["my only wish"] },
+          { level: 3, title: "Believe", artist: "Josh Groban", spotify: "https://open.spotify.com/track/2vJAjPkVMPKkR3xd2wacZa", accept: [] },
+          { level: 4, title: "Christmas Eve/Sarajevo 12/24 (Carol of the Bells)", artist: "Trans-Siberian Orchestra", spotify: "https://open.spotify.com/track/3sBnSBnzpEYKpJYGsAIbup", accept: ["carol of the bells", "christmas eve sarajevo", "sarajevo"] },
+          { level: 4, title: "That’s Christmas to Me", artist: "Pentatonix", spotify: "https://open.spotify.com/track/2U9kDk5mlHYunC7PvbZ8KX", accept: ["thats christmas to me"] },
+          { level: 4, title: "Christmas Lights", artist: "Coldplay", spotify: "https://open.spotify.com/track/4fzyvSu73BhGvi96p2zwjL", accept: [] },
+          { level: 5, title: "Hard Candy Christmas", artist: "Dolly Parton", spotify: "https://open.spotify.com/track/0uTVChzibEWKrXojPaJ9y1", accept: [] },
+          { level: 5, title: "Christmas Wrapping", artist: "The Waitresses", spotify: "https://open.spotify.com/track/0YJ7VvNTbPGRSZjFeUCdxr", accept: [] },
+          { level: 5, title: "2000 Miles", artist: "Pretenders", spotify: "https://open.spotify.com/track/6yAFbVqLLB4CHLMr73Nq2n", accept: ["two thousand miles"] },
+          { level: 5, title: "I Wish It Could Be Christmas Everyday", artist: "Wizzard", spotify: "https://open.spotify.com/track/1mH6tZC6iXIHPI6EixCwxw", accept: ["i wish it could be christmas every day"] }
+        ]
+      },
+      {
+        name: "Worship Hits", question: "Listen to the clip. Name this worship song.",
+        songs: [
+          { level: 1, title: "Way Maker", artist: "Leeland", spotify: "https://open.spotify.com/track/6QYz6UacqclzLtzi2QTtol", accept: ["waymaker"] },
+          { level: 1, title: "Goodness of God", artist: "CeCe Winans", spotify: "https://open.spotify.com/track/6vXOAkNQQ1KLmnC7vGYA0c", accept: ["the goodness of god"] },
+          { level: 1, title: "What a Beautiful Name", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/4eqajlNmGZTmwUxd0BIBSH", accept: [] },
+          { level: 1, title: "Oceans (Where Feet May Fail)", artist: "Hillsong UNITED", spotify: "https://open.spotify.com/track/1ya5kO2YpzBoThuoL98low", accept: ["oceans", "where feet may fail"] },
+          { level: 2, title: "Reckless Love", artist: "Cory Asbury", spotify: "https://open.spotify.com/track/0DWXEQvxbrDlJ1tt9Q1Zc9", accept: [] },
+          { level: 2, title: "Graves Into Gardens", artist: "Elevation Worship", spotify: "https://open.spotify.com/track/4wc8FpW9XCUaoxtii3CiCf", accept: [] },
+          { level: 2, title: "Gratitude", artist: "Brandon Lake", spotify: "https://open.spotify.com/track/4VI7berVSzuaBt1BGrBksC", accept: [] },
+          { level: 3, title: "Who You Say I Am", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/44nEZfNM8UTyvfVkB4dxpk", accept: [] },
+          { level: 3, title: "This Is Amazing Grace", artist: "Phil Wickham", spotify: "https://open.spotify.com/track/0RW1xWSPxmbXf012RN3yWl", accept: [] },
+          { level: 3, title: "Praise", artist: "Elevation Worship", spotify: "https://open.spotify.com/track/7Ee6XgP8EHKDhTMYLIndu9", accept: [] },
+          { level: 4, title: "King of Kings", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/6Khsq4U2HHftO8jWrqiBgS", accept: [] },
+          { level: 4, title: "Great Are You Lord", artist: "All Sons & Daughters", spotify: "https://open.spotify.com/track/2Qcp7r8jFyWOxPZOY561FA", accept: [] },
+          { level: 4, title: "No Longer Slaves", artist: "Bethel Music", spotify: "https://open.spotify.com/track/58triUtuAX5ZbfyOeogCJ6", accept: ["i am a child of god"] },
+          { level: 4, title: "Mighty to Save", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/0NEZbgQ0000nh6M4PLpNMV", accept: [] },
+          { level: 5, title: "O Praise the Name (Anástasis)", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/5MuJ2Mi5Lwa8Rudh74u33s", accept: ["o praise the name", "anastasis"] },
+          { level: 5, title: "Yes I Will", artist: "Vertical Worship", spotify: "https://open.spotify.com/track/5vMzNmHm2ec2zrqiYhkQzZ", accept: [] },
+          { level: 5, title: "Tremble", artist: "Mosaic MSC", spotify: "https://open.spotify.com/track/6RTOAaQeVkm1GUTqIY0hjp", accept: [] },
+          { level: 5, title: "Shout to the Lord", artist: "Hillsong Worship", spotify: "https://open.spotify.com/track/3SftQ0HFe3pnIk6XFOGT2y", accept: [] }
+        ]
+      },
+      {
+        name: "Christian Radio", question: "Listen to the clip. Name this Christian song.",
+        songs: [
+          { level: 1, title: "I Can Only Imagine", artist: "MercyMe", spotify: "https://open.spotify.com/track/1G5S1rEr4L57ftizRHcYDP", accept: [] },
+          { level: 1, title: "You Say", artist: "Lauren Daigle", spotify: "https://open.spotify.com/track/6Up545NUflOiXo8cEraH49", accept: [] },
+          { level: 1, title: "God’s Not Dead (Like a Lion)", artist: "Newsboys", spotify: "https://open.spotify.com/track/2lYcKK7BEWdEHdsL0bzIh4", accept: ["gods not dead", "god's not dead", "like a lion"] },
+          { level: 2, title: "joy.", artist: "for KING & COUNTRY", spotify: "https://open.spotify.com/track/0vBjd0I8iefycEZ2ex1Zpi", accept: ["joy"] },
+          { level: 2, title: "Hard Fought Hallelujah", artist: "Brandon Lake", spotify: "https://open.spotify.com/track/6ye2zG3DhdwDf6VRVyj4jx", accept: [] },
+          { level: 2, title: "Chain Breaker", artist: "Zach Williams", spotify: "https://open.spotify.com/track/17GmwQ9Q3MTAz05OokmNNB", accept: ["chainbreaker"] },
+          { level: 3, title: "Who Am I", artist: "Casting Crowns", spotify: "https://open.spotify.com/track/5VUQsLff8A3ruAyCdTxqzg", accept: [] },
+          { level: 3, title: "Awesome God", artist: "Rich Mullins", spotify: "https://open.spotify.com/track/5niLKxgCj4UriedJmPtJld", accept: ["our god is an awesome god"] },
+          { level: 3, title: "Old Church Choir", artist: "Zach Williams", spotify: "https://open.spotify.com/track/4F7GcPH79KzsQfNphjtkGx", accept: [] },
+          { level: 3, title: "Redeemed", artist: "Big Daddy Weave", spotify: "https://open.spotify.com/track/7zuwaenG5AF0vG7o7kMduX", accept: [] },
+          { level: 4, title: "Voice of Truth", artist: "Casting Crowns", spotify: "https://open.spotify.com/track/4G29gmjS7Z2nEFeM7FA6wx", accept: ["the voice of truth"] },
+          { level: 4, title: "Feel Invincible", artist: "Skillet", spotify: "https://open.spotify.com/track/0i8JFpqe9cKwnrcvoNgl1L", accept: ["invincible"] },
+          { level: 4, title: "Blessings", artist: "Laura Story", spotify: "https://open.spotify.com/track/6lV8cAancMB859zfBUqpPZ", accept: [] },
+          { level: 5, title: "Free to Be Me", artist: "Francesca Battistelli", spotify: "https://open.spotify.com/track/5TXwU5dCw3h6Tsr0UC3APQ", accept: [] },
+          { level: 5, title: "Cry Out to Jesus", artist: "Third Day", spotify: "https://open.spotify.com/track/0HgDYi8pYbkYYvatcNsrQZ", accept: [] },
+          { level: 5, title: "Place in This World", artist: "Michael W. Smith", spotify: "https://open.spotify.com/track/0PKTBeN87JYJ1mRzrq5Aog", accept: ["my place in this world"] },
+          { level: 5, title: "Flood", artist: "Jars of Clay", spotify: "https://open.spotify.com/track/4wSqP7Vo7HcoakudSMzxAO", accept: [] }
+        ]
       }
     ]
   }

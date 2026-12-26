@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612261500-z1"></script>
-<script src="questions.js?v=202612261500-z1"></script>
+<script src="images.js?v=202612261630-m1"></script>
+<script src="questions.js?v=202612261630-m1"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -618,7 +618,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612261500-z1';
+const APP_VERSION='202612261630-m1';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -720,7 +720,7 @@ const SpotAuth={
   async fresh(){const t=this.tok();if(!t||!t.refresh)return null;if(t.access&&t.exp>Date.now()+5*60000)return t;
     if(!this.refreshing)this.refreshing=(async()=>{try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:new URLSearchParams({grant_type:'refresh_token',refresh_token:t.refresh,client_id:this.cid()})});const j=await r.json();
-        if(!r.ok||!j.access_token){if(j.error==='invalid_grant')this.unlink();return null}this.save(j);return this.tok()}catch{return null}finally{this.refreshing=null}})();
+        if(!r.ok||!j.access_token){if(j.error==='invalid_grant'){/* another tab may have just renewed this login: use its copy instead of throwing it away */await new Promise(z=>setTimeout(z,1500));const n=this.tok();if(n&&n.refresh&&n.refresh!==t.refresh)return n;this.unlink()}return null}this.save(j);return this.tok()}catch{return null}finally{this.refreshing=null}})();
     return this.refreshing},
   unlink(){store.set('ssw.spot.tok',null);store.set('ssw.spot.ver','')}};
 /* the login page returns here (in its own tab): finish the login and hand it to the game tab */
@@ -969,6 +969,9 @@ setInterval(()=>{if(view==='host'&&S&&S.phase==='clue')paintSongPos();if(renderH
 function soundBlocked(){return !actx||actx.state!=='running'}
 function previewChanged(){if(view==='display'){sendSpotStat();render();return}const el=$('#spotcard');if(el&&view==='host')render()}
 let sentPv=null;function sendSpotStat(){if(view!=='display'||ThemeSpot.preview==null||sentPv===ThemeSpot.preview)return;sentPv=ThemeSpot.preview;send({t:'spotstat',pv:ThemeSpot.preview})}
+/* Spotify asks to connect once. After it works, or the host taps "don't ask again", every screen stays quiet about it */
+const spotAsked=()=>store.get('xjs.spotok',false)===true||!!(view==='display'&&PS&&PS.spotOk);
+function spotOk(){if(store.get('xjs.spotok',false)===true)return;store.set('xjs.spotok',true);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}if(view==='host'&&S)broadcastSoon()}
 function spotState(){if(Music.buf&&!displayOn())return 'file';if(!ThemeSpot.id())return 'none';if((displayOn()?S.tvSdk:S.hostSdk)==='ready')return 'premium';const pv=displayOn()?S.tvSpot:ThemeSpot.preview;return pv==null?'checking':pv?'preview':'full'}
 const isiOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
 /* host only: is the Jeopardy theme able to play the whole song on the screen that plays sound? */
@@ -1017,20 +1020,22 @@ function netHTML(){const r=Relay.get()||{},on=Relay.servers().length>0;
 function spotDD(id,open,summary,bad,body){return `<details class="card spotcard spotdd" id="${id}" ${open?'open':''} style="gap:8px;${bad?'border-color:var(--bad)':''}"><summary><span class="spotsum">${summary}</span><span class="spotchev" aria-hidden="true">▾</span></summary><div class="col" style="gap:8px;margin-top:8px">${body}</div></details>`}
 function spotifyCardHTML(){const st=spotState(),tv=displayOn(),where=tv?'the TV board':'this device',fo=S.fullOnly!==false;
   if(st==='none'||st==='file')return '';
+  if(st==='premium'||st==='full')spotOk();const done=spotAsked();
   const tag='<span class="muted" style="font-weight:400"> · only you see this</span>';
   if(st==='premium')return spotDD('spotcard',spotOpen,`🎵 Spotify <b class="ok">✓ Premium linked</b>${tag}`,false,premiumHTML());
-  const sum=st==='full'?`🎵 Spotify <b class="ok">✓ logged in on ${tv?'the TV board':'this device'}</b>`:st==='checking'?'🎵 Spotify · checking…':`🎵 Spotify <b class="no">⚠ not linked: tap to fix</b>`;
+  const sum=st==='full'?`🎵 Spotify <b class="ok">✓ logged in on ${tv?'the TV board':'this device'}</b>`:st==='checking'?'🎵 Spotify · checking…':'🎵 Spotify <b class="no">⚠ not linked: tap to fix</b>',line=done&&st!=='full'?'🎵 Spotify settings':done?sum:'🎵 <b>Connect Spotify</b> · one time only';
   const head=st==='full'?`<b class="ok">✓ Spotify is logged in on ${where}.</b> <span class="note">The whole theme song plays and loops.</span>`
     :st==='checking'?`<b>Checking Spotify on ${where}…</b> <span class="note">This takes a few seconds after the theme loads.</span>`
     :`<b class="no">Spotify isn’t logged in on ${where}.</b> <span class="note">Without a login, Spotify only plays a 30-second preview from the middle of the song. ${fo?'The theme stays off until it’s fixed (Full song only is on).':'The preview is playing for now.'}</span>`;
   const how=st==='full'?'':tv?`<span class="note">Fix it on the TV laptop: open the board’s <b>🎵 Spotify</b> dropdown and log in or link Premium there. Or link Premium below from this device. Then tap <b>Check again</b>.</span>`
     :`<span class="note">Tap <b>Log in on this device</b>, log in on the page that opens (free accounts work), come back and tap <b>Check again</b>.${isiOS()?' On iPhone and iPad, also turn off Settings › Apps › Safari › Prevent Cross-Site Tracking, or Safari hides the login from the game.':''}</span>`;
-  return spotDD('spotcard',spotOpen,sum+tag,st==='preview',`<div>${head}</div>${how}
+  return spotDD('spotcard',spotOpen,line+tag,st==='preview'&&!done,`<div>${head}</div>${how}
+    ${done?'':'<div class="row"><button class="btn-gold" data-act="spot-done">✓ Done, don’t ask again</button><span class="note">Your login is remembered. This also hides the Spotify bar on the TV.</span></div>'}
     <div class="row">${!tv&&st!=='full'?`<a class="btn btn-sm" href="${SPOT_LOGIN}" target="_blank" rel="noopener">Log in on this device</a>`:''}${st!=='full'?'<button class="btn-sm" data-act="spot-check">Check again</button>':''}
       <button class="btn-sm" data-act="spot-full" aria-pressed="${fo}">Full song only: ${fo?'on':'off'}</button></div>
     <span class="note">${fo?'Full song only is on: the theme never plays Spotify’s 30-second preview.':'Full song only is off: if Spotify isn’t logged in, the 30-second preview plays.'}</span>
     ${premiumHTML()}`)}
-function tvSpotCardHTML(){if(view!=='display'||!ThemeSpot.id()||Music.buf)return '';const pv=ThemeSpot.preview,ready=SpotSDK.state==='ready';
+function tvSpotCardHTML(){if(view!=='display'||!ThemeSpot.id()||Music.buf)return '';const pv=ThemeSpot.preview,ready=SpotSDK.state==='ready';if(pv===false||ready)spotOk();if(spotAsked()&&!D.spotShow)return '';
   const sum=ready?'🎵 Spotify <b class="ok">✓ Premium linked</b>':pv===false?'🎵 Spotify <b class="ok">✓ logged in</b>':pv===true?'🎵 Spotify <b class="no">⚠ not logged in</b>':'🎵 Spotify';
   const head=ready?'<b class="ok">✓ Linked to Spotify Premium.</b> <span class="note">The whole theme plays on repeat.</span>'
     :pv===false?'<b class="ok">✓ Spotify is logged in here.</b> <span class="note">The whole theme plays and loops.</span>'
@@ -1250,8 +1255,8 @@ function onMsg(c,m){
   if(!S||!m||typeof m!=='object')return;
   const info=conns.get(c);if(!info)return;info.at=Date.now();if(m.t==='ping')return;
   if(info.role==='display'&&m.t==='tvsize'){if(TV_SIZES.includes(+m.v)){S.tvSize=+m.v;saveHost();render()}return}
-  if(info.role==='display'&&m.t==='spotsdk'){S.tvSdk=String(m.st||'');render();return}
-  if(info.role==='display'&&m.t==='spotstat'){S.tvSpot=!!m.pv;render();return}
+  if(info.role==='display'&&m.t==='spotsdk'){S.tvSdk=String(m.st||'');if(S.tvSdk==='ready')spotOk();render();return}
+  if(info.role==='display'&&m.t==='spotstat'){S.tvSpot=!!m.pv;if(!S.tvSpot)spotOk();render();return}
   if(info.role==='display'&&m.t==='pos'){const c=S.clip||{},onlyDur=m.durOnly||m.n==null||m.n!==c.n||(c.act==='full'&&Date.now()-(c.ts||0)<3500&&Math.abs((+m.pos||0)-(c.at||0))>4);
     if(onlyDur||clipState()==='idle'){S.spos=Object.assign({pos:0,paused:true,at:Date.now()},S.spos,{dur:+m.dur||(S.spos&&S.spos.dur)||0});paintSongPos();return}
     S.spos={pos:+m.pos||0,dur:+m.dur||0,paused:!!m.paused,at:Date.now()};paintSongPos();return}
@@ -1370,7 +1375,7 @@ function autoJudge(){
 function commit(){pruneTeams();syncNames();if(byTeams()&&S.teams.length&&view==='host'){setup.teamNames=S.teams.map(t=>t.custom===false?'':t.name);saveSetup()}saveHost();broadcast();render();hostAudio();hostClip()}
 function publicState(){
   const g=S.game,ph=S.phase,cl=curClue(),on=new Set(onlinePids());
-  const st={ph,code:S.code,title:short(g.title,60),cats:g.cats.map(x=>short(x.name,40)),used:S.used,marks:S.marks||{},lastMark:S.lastMark||'',flip:S.flipped!==false,
+  const st={ph,code:S.code,title:short(g.title,60),cats:g.cats.map(x=>short(x.name,40)),used:S.used,marks:S.marks||{},lastMark:S.lastMark||'',spotOk:spotAsked(),flip:S.flipped!==false,
     teams:S.teams.map((t,i)=>({id:t.id,name:t.name,named:t.custom!==false,need:needName(i),score:t.score,m:members(i).map(m=>({p:m.pid,n:m.name,on:on.has(m.pid)}))})),
     loose:Object.entries(S.members).filter(([,m])=>!m.team||teamIdx(m.team)<0).map(([p,m])=>({p,n:m.name})),
     first:S.first&&Date.now()-S.first.at<4500?{name:(S.teams[S.first.t]||{}).name||'',left:4500-(Date.now()-S.first.at)}:null,tvSize:S.tvSizeN?hostTvSize():null,tvSizeN:S.tvSizeN||0,allowPass:S.settings.allowPass!==false,stealOpen:!!S.stealOpen,ord:orderState(),vol:Object.assign({},VOL_DEF,S.vol),fullOnly:S.fullOnly!==false,spotCheck:S.spotCheck||0,cap:0,play:S.settings.play||'players',create:S.settings.playersCreate&&!byTeams(),mode:S.settings.mode,ans:S.settings.answers,turn:S.turn,epoch:S.epoch,open:!!S.buzzOpen,
@@ -1950,7 +1955,7 @@ function displayHTML(){
       <button class="btn-ghost btn-sm" data-act="go-role">Back</button></div>`;
   const st=PS;
   const bar=`<div class="row"><span class="eyebrow">${esc(st?.title||'Christmas Jeopardy Showdown')} · Join with code <b style="color:var(--gold)">${esc(D.code)}</b></span><div class="spacer"></div><div id="conn">${connHTML()}</div>
-    <span id="sndwarn"></span><button class="btn-sm btn-ghost" data-act="d-sound">${D.mute?'Sound: off':'Sound: on'}</button>${canFull()?`<button class="btn-sm btn-ghost" data-act="fs">${isFull()?'Exit full screen':'⛶ Full screen'}</button>`:''}<span class="tvsize" role="group" aria-label="Board size"><button class="btn-sm btn-ghost" data-act="tv-smaller" aria-label="Smaller">−</button><span class="note">Size ${Math.round(tvSize()*100)}%</span><button class="btn-sm btn-ghost" data-act="tv-bigger" aria-label="Bigger">+</button></span><button class="btn-sm btn-ghost" data-act="d-leave">Exit</button><span class="muted" style="font-size:10px" title="Game version">v${APP_VERSION}</span></div>${tvSpotCardHTML()}`;
+    <span id="sndwarn"></span>${spotAsked()&&ThemeSpot.id()&&!Music.buf?`<button class="btn-sm btn-ghost" data-act="tv-spot" aria-pressed="${!!D.spotShow}">🎵 Spotify</button>`:''}<button class="btn-sm btn-ghost" data-act="d-sound">${D.mute?'Sound: off':'Sound: on'}</button>${canFull()?`<button class="btn-sm btn-ghost" data-act="fs">${isFull()?'Exit full screen':'⛶ Full screen'}</button>`:''}<span class="tvsize" role="group" aria-label="Board size"><button class="btn-sm btn-ghost" data-act="tv-smaller" aria-label="Smaller">−</button><span class="note">Size ${Math.round(tvSize()*100)}%</span><button class="btn-sm btn-ghost" data-act="tv-bigger" aria-label="Bigger">+</button></span><button class="btn-sm btn-ghost" data-act="d-leave">Exit</button><span class="muted" style="font-size:10px" title="Game version">v${APP_VERSION}</span></div>${tvSpotCardHTML()}`;
   if(!st)return `${bar}<div class="tvbox"><div class="big-status">${net==='live'?'Loading…':'Connecting to the host…'}</div>${netNote()}</div>`;
   const scores=`<div class="scores">${st.teams.map((t,i)=>`<div class="team ${st.hi===i?'turn':''}">${st.hi===i?`<span class="badge">${st.ph==='clue'&&st.clue&&st.clue.who===i?'Answering':st.ph==='board'?'Picking':'Their turn'}</span>`:''}<span class="nm">${esc(t.name)}</span><span class="sc ${t.score<0?'neg':''}">${t.score}</span><span class="mem">${esc((t.m||[]).map(m=>m.n).join(', '))}</span></div>`).join('')}</div>`;
   let main='';
@@ -2082,6 +2087,8 @@ document.addEventListener('click',e=>{
       Relay.load().then(r=>{relayMsg=r.ok?`<b class="ok">✓ Relay ready.</b> Phones can now join from cellular data or any Wi-Fi.${S&&conns.size?' Players already in the game stay connected.':''}`:`<b class="no">${esc(r.msg)}</b>`;
         if(r.ok&&S&&!conns.size&&view==='host')hostOpen(false);render()});break}
     case 'relay-off':Relay.clear();relayMsg='Relay turned off on this device.';render();break;
+    case 'spot-done':spotOk();spotOpen=false;commit();break;
+    case 'tv-spot':D.spotShow=!D.spotShow;D.spotOpen=D.spotShow;saveDisplay();render();break;
     case 'spot-full':S.fullOnly=S.fullOnly===false;store.set('xjs.full',S.fullOnly);commit();if(!displayOn())ThemeSpot.kick();break;
     case 'spot-check':if(view==='display'){sentPv=null;resetSpotify();render();break}if(displayOn()){S.tvSpot=null;S.spotCheck=(S.spotCheck||0)+1;commit()}else{resetSpotify();render()}break;
     case 'autoplay':S.settings.autoplay=!S.settings.autoplay;setup.settings.autoplay=S.settings.autoplay;saveSetup();commit();break;

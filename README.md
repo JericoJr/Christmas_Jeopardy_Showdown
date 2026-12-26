@@ -43,7 +43,7 @@ Added questions are kept in **`added.json`** in this repo, and everyone who open
 ## Categories
 
 - **Christmas:** Christmas Movies, Emoji Christmas, Finish the Carol, Christmas Scramble
-- **Songs:** Name That Carol, Christmas Hits
+- **Songs:** Name That Carol, Christmas Hits, Christmas Radio, Worship Hits, Christian Radio
 - **Faith:** What's That Verse? (King James wording), Finish the Verse, Bible or Not?, Who Said It?, Emoji Bible
 - **Filipino:** Pinoy Food, Proud to Be Pinoy, Tagalog 101, Pinoy Pop Culture, Pinoy Street Food, Filipino Icons
 - **General:** Around the Globe, Name That Flag, Game Day, Back in Time, Science Lab, Animal Kingdom, Food & Drink, Screen Time, Technology, Emoji Movies, Real or Fake?, Name That Slogan, Disney, Superheroes, Gen Z, Millennials, Boomers, Which Came First?
@@ -59,10 +59,11 @@ The game remembers which questions this device has used and saves them for last,
 ### Song categories
 
 - **Name That Carol** is played by the game itself. It works anywhere, with no Spotify.
-- **Christmas Hits** plays 10-second clips from Spotify. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
+- **Christmas Hits**, **Christmas Radio**, **Worship Hits** and **Christian Radio** play 10-second clips from Spotify, from the best-known songs at 100 to the hardest at 500. Log in at open.spotify.com in the same browser on the screen that plays the sound; without a login, Spotify only plays its own 30-second previews.
 - The host taps **Play clip**, and can also play any part of the full song.
 - Clips start around the second chorus. If one starts in a bad spot, open **Song Tuner** and mark a better one.
-- No Spotify tonight? Open **Categories in the mix** and turn off Christmas Hits.
+- No Spotify tonight? Open **Categories in the mix** and tap **Leave out song categories**.
+- **Connect Spotify once:** the first time, open **Connect Spotify** in the host's lobby and log in on the screen that plays the sound. Once it works, or you tap **Done, don't ask again**, the reminders stay hidden on the host and the TV. **🎵 Spotify** is still there if you need the settings. Each browser needs its own login, and clearing its data or using a private window means logging in again.
 
 ## Adding your own questions
 
