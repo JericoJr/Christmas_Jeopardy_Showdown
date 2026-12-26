@@ -39,6 +39,22 @@
     'gabon':flag(bands([['#009e60',1],['#fcd116',1],['#3a75c4',1]])),
     'sierra-leone':flag(bands([['#1eb53a',1],['#ffffff',1],['#0072c6',1]])),
     'latvia':flag(bands([['#9e3039',2],['#ffffff',1],['#9e3039',2]])),
+    'russia':flag(bands([['#ffffff',1],['#0039a6',1],['#d52b1e',1]])),
+    'ireland':flag(bands([['#169b62',1],['#ffffff',1],['#ff883e',1]],true)),
+    'poland':flag(bands([['#ffffff',1],['#dc143c',1]])),
+    'vietnam':flag(r(0,0,360,240,'#da251d')+star(180,124,72,0,'#ffff00')),
+    'denmark':flag(r(0,0,360,240,'#c8102e')+r(116.8,0,38.9,240,'#ffffff')+r(0,102.9,360,34.3,'#ffffff')),
+    'finland':flag(r(0,0,360,240,'#ffffff')+r(100,0,60,240,'#002f6c')+r(0,87.3,360,65.5,'#002f6c')),
+    'austria':flag(bands([['#c8102e',1],['#ffffff',1],['#c8102e',1]])),
+    'bangladesh':flag(r(0,0,360,240,'#006a4e')+'<circle cx="162" cy="120" r="76" fill="#f42a41"/>'),
+    'hungary':flag(bands([['#ce2939',1],['#ffffff',1],['#477050',1]])),
+    'ivory-coast':flag(bands([['#ff8200',1],['#ffffff',1],['#009a44',1]],true)),
+    'lithuania':flag(bands([['#fdb913',1],['#006a44',1],['#c1272d',1]])),
+    'somalia':flag(r(0,0,360,240,'#4189dd')+star(180,124,62,0,'#ffffff')),
+    'guinea':flag(bands([['#ce1126',1],['#fcd116',1],['#009460',1]],true)),
+    'benin':flag(r(0,0,144,240,'#008751')+r(144,0,216,120,'#fcd116')+r(144,120,216,120,'#e8112d')),
+    'palau':flag(r(0,0,360,240,'#0099ff')+'<circle cx="157" cy="120" r="72" fill="#ffff00"/>'),
+    'laos':flag(bands([['#ce1126',1],['#002868',2],['#ce1126',1]])+'<circle cx="180" cy="120" r="48" fill="#ffffff"/>'),
     'mauritius':flag(bands([['#ea2839',1],['#1a206d',1],['#ffd500',1],['#00a551',1]]))
   };
 })();
