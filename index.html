@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612271125-h1"></script>
-<script src="questions.js?v=202612271125-h1"></script>
+<script src="images.js?v=202612271135-h2"></script>
+<script src="questions.js?v=202612271135-h2"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -655,7 +655,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612271125-h1';
+const APP_VERSION='202612271135-h2';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1460,7 +1460,7 @@ function closeTile(){S.lastScored=Object.assign({},S.scored);
 function scoreTeam(i,sign,val,book){const prev=book[i]||0;S.teams[i].score-=prev*val;if(prev===sign){delete book[i]}else{S.teams[i].score+=sign*val;book[i]=sign}}
 const classic=()=>S&&S.settings.rules!=='order';
 function markClue(i,sign){
-  const val=clueValue(),prev=S.scored[i]||0,free=!classic()&&!S.settings.wrongLose&&!isDD()&&!S.stole;
+  const val=clueValue(),prev=S.scored[i]||0,free=!classic()&&!S.settings.wrongLose&&!stealOn();
   if(sign===-1&&free){if(prev===1)S.teams[i].score-=val;if(prev===-1)delete S.scored[i];else{S.scored[i]=-1;fire('no')}return}
   if(prev===-1&&free)delete S.scored[i];
   scoreTeam(i,sign,val,S.scored);
@@ -1475,10 +1475,10 @@ function passTo(t){
 }
 function upNext(){const n=S.teams.length;if(!n||S.settings.mode!=='turns'||S.settings.steal==='buzz')return null;const from=S.answering??S.picker??S.turn;for(let k=1;k<=n;k++){const t=(from+k)%n;if(t!==S.answering&&!S.tried.includes(t))return t}return null}
 /* the answering team passes: no points lost, the question moves on (next team, or open for a steal) */
-/* Steal mode: the picking team answers first (free). If they can't, the other teams can steal, one at a time. Every wrong steal loses points */
+/* Steal mode: the picking team answers first. If they miss, the other teams can steal, one at a time. Every wrong answer loses points; not answering is free */
 const stealMany=()=>S.settings.stealMany!==false;
 const stealOn=()=>!!S&&S.settings.mode==='turns'&&S.settings.steal==='buzz'&&S.teams.length>1&&!isDD();
-function passTurn(){const i=S.answering;if(i==null)return;if(stealOn()){if(!S.stole&&!S.revealed){fire('steal');nextTeam()}return}S.passed=Object.assign({},S.passed,{[i]:1});if(S.teams.some((_,k)=>k!==i&&!S.tried.includes(k)))nextTeam();else moveOn(i)}
+function passTurn(){const i=S.answering;if(i==null)return;if(stealOn()){if(!S.stole&&!S.revealed){S.passed=Object.assign({},S.passed,{[i]:1});fire('steal');nextTeam()}return}S.passed=Object.assign({},S.passed,{[i]:1});if(S.teams.some((_,k)=>k!==i&&!S.tried.includes(k)))nextTeam();else moveOn(i)}
 /* the question is over: turn the card to the answer for everyone */
 function showAnswer(){if(S.revealed)return;S.flipped=true;S.revealed=true;S.buzzOpen=false;S.stealOpen=false;S.tmr.left=tLeft();S.tmr.run=false}
 /* after a miss or a pass: the next team gets a chance; when nobody is left, show the answer */
@@ -1501,7 +1501,7 @@ function autoJudge(){
   const ok=judge(first.t,curClue());S.judged[t]=ok?1:-1;
   if(!S.settings.auto)return true;
   S.tmr.left=tLeft();S.tmr.run=false;
-  if(ok)markClue(t,1);else if(stealOn()&&!S.stole){fire('steal');moveOn(t)}else{markClue(t,-1);moveOn(t)}
+  if(ok)markClue(t,1);else{markClue(t,-1);moveOn(t)}
   return true;
 }
 function commit(){pruneTeams();syncNames();if(byTeams()&&S.teams.length&&view==='host'){setup.teamNames=S.teams.map(t=>t.custom===false?'':t.name);saveSetup()}saveHost();broadcast();render();hostAudio();hostClip()}
@@ -1695,7 +1695,7 @@ function setupHTML(){
     <div class="opt"><span class="lbl">Who answers first</span>${segHTML('mode',[['turns','Teams take turns'],['buzz','Buzz in (fastest team)']])}
       <span class="note">${st.mode==='turns'?'The team whose turn it is picks a clue and answers. If they can’t get it, other teams get a chance.':'Everyone can buzz in. The first team to buzz answers; if they miss, the other teams can buzz again.'}</span></div>
     ${st.mode==='turns'?`<div class="opt"><span class="lbl">If the team can’t answer</span>${segHTML('steal',[['order','Pass to each team'],['buzz','⚡ Steal']])}
-      <span class="note">${st.steal==='buzz'?'<b>Steal:</b> the team that picked answers first and never loses points. If they miss or don’t answer, '+(st.stealMany!==false?'any other team that wants to can steal, one at a time':'any other team can steal, but only one team gets to try')+'. Right: they win the points'+(st.rules==='order'?'':' and pick next')+'. Wrong: they lose the points'+(st.stealMany!==false?', and another team can try':', and the answer shows')+'. Teams that don’t try lose nothing.':'<b>Pass:</b> the question goes to each team in turn order. Only the last team to try can lose points.'}</span>
+      <span class="note">${st.steal==='buzz'?'<b>Steal:</b> the team that picked answers first. If they’re wrong, they lose the points. Then '+(st.stealMany!==false?'any other team that wants to can steal, one at a time':'any other team can steal, but only one team gets to try')+'. Right: they win the points'+(st.rules==='order'?'':' and pick next')+'. Wrong: they lose the points'+(st.stealMany!==false?', and another team can try':', and the answer shows')+'. Teams that don’t try lose nothing.':'<b>Pass:</b> the question goes to each team in turn order. Only the last team to try can lose points.'}</span>
       ${st.steal==='buzz'?`<span class="lbl">Who can steal</span>${segHTML('stealMany',[[true,'Every team that wants to'],[false,'Only one team']])}`:''}</div>`:''}
     ${st.mode==='turns'&&st.steal==='buzz'?'':`<label class="toggle"><input type="checkbox" id="opt-pass" data-opt="allowPass" ${st.allowPass!==false?'checked':''}>Use a Pass button (no penalty): the question moves on${st.mode==='turns'?' to the next team':' and the other teams can buzz in'}</label>`}
     ${st.play==='teams'?'':`<div class="opt"><span class="lbl">How players answer</span>${segHTML('answers',[['voice','Say it out loud, host scores'],['typed','Type it on a phone']])}</div>`}
@@ -1928,10 +1928,9 @@ function queueHTML(){
 const passFlow=()=>classic()&&!stealOn()&&!isDD()&&S.settings.allowPass!==false&&S.teams.length>1;
 const othersLeft=()=>S.teams.some((_,k)=>k!==S.answering&&!S.tried.includes(k));
 function nextName(){const n=upNext();return n!=null?S.teams[n].name:''}
-function markButtons(val,dd){const a=S.answering;if(a==null)return S.stealOpen&&!S.revealed?'<button class="btn-pass" data-act="no-steal">'+(S.tried.length>1?'No more steals':'Nobody steals')+'</button>':'';const sc=S.scored[a],lose=S.settings.wrongLose||dd||classic()||S.stole;
+function markButtons(val,dd){const a=S.answering;if(a==null)return S.stealOpen&&!S.revealed?'<button class="btn-pass" data-act="no-steal">'+(S.tried.length>1?'No more steals':'Nobody steals')+'</button>':'';const sc=S.scored[a],lose=S.settings.wrongLose||dd||classic()||stealOn();
   const ok=`<button class="btn-good ${sc===1?'on-good':''}" data-act="mark" data-i="${a}" data-s="1">✓ Correct +${val}</button>`,no=`<button class="btn-bad ${sc===-1?'on-good':''}" data-act="mark" data-i="${a}" data-s="-1">✗ Wrong${lose?' −'+val:''}</button>`;
   if(S.revealed)return sc===-1?no:sc===1||!(passFlow()||stealOn())?ok:'';
-  if(stealOn()&&!S.stole)return `${ok}<button class="btn-pass" data-act="pass-turn">⚡ Open the steal</button>`;
   if(passFlow()&&othersLeft())return `${ok}<button class="btn-pass" data-act="pass-turn">➜ Pass${nextName()?' to '+esc(nextName()):''}</button>`;
   return ok+no}
 /* one line that tells the host what to do now */
@@ -1942,11 +1941,11 @@ function guideStep(){const T=i=>`<b>${esc((S.teams[i]||{}).name||'')}</b>`,ph=S.
   if(ph==='dd')return `${T(S.ddTeam)} found the Daily Double. Ask how much they want to bet, from <b>5 to ${ddMax()}</b>. They can win or lose up to <b>${ddMax()}</b>. Type it in, then tap <b>Show the clue</b>.`;
   if(ph==='clue'){const cl=curClue(),a=S.answering,w=Object.keys(S.scored).find(k=>S.scored[k]===1);
     if(S.revealed){const nx=w!=null?+w:((S.picker??S.turn)+1)%n;return `${w!=null?`${T(+w)} got it!`:'Nobody got it, so no one earns the points.'} Tap <b>Back to board</b>. ${classic()?T(w!=null?+w:nx):T(((S.picker??S.turn)+1)%n)} picks next.`}
-    if(a==null&&S.stealOpen)return `${S.timeUp?'Time’s up! ':''}<b>Steal!</b> ${S.settings.play==='teams'?'The first team to raise a hand goes first.':'The first team to buzz goes first.'} Tap that team, or tap <b>${S.tried.length>1?'No more steals':'Nobody steals'}</b> to show the answer. ${S.tried.length>1?`${T(S.tried[S.tried.length-1])} missed and lost ${clueValue()}.`:`${T(S.tried[0])} lost nothing.`}`;
+    if(a==null&&S.stealOpen)return `${S.timeUp?'Time’s up! ':''}<b>Steal!</b> ${S.settings.play==='teams'?'The first team to raise a hand goes first.':'The first team to buzz goes first.'} Tap that team, or tap <b>${S.tried.length>1?'No more steals':'Nobody steals'}</b> to show the answer. ${(t=>S.scored[t]===-1?`${T(t)} missed and lost ${clueValue()}.`:`${T(t)} didn’t answer, so they lost nothing.`)(S.tried[S.tried.length-1])}`;
     if(a==null)return S.buzzOpen||S.stealOpen?'Wait for a buzz, or tap the team that answers first.':'Every team has tried. Tap <b>Flip</b> to show the answer.';
     const how=cl&&cl.m&&!((S.clip||{}).ep===S.epoch)&&clipState()==='idle'?'Tap <b>▶ Play clip</b>, then ':S.timeUp?'Time’s up. ':S.tried.length||(cl&&cl.m)?'':'Read it out loud. ';
     if(isDD())return `${how}${T(a)} answers. No passing on a Daily Double: tap <b>Correct</b> or <b>Wrong</b>.`;
-    if(stealOn())return S.stole?`${S.timeUp?'Time’s up. ':''}${T(a)} is stealing. Right: they win <b>${clueValue()}</b>${classic()?' and pick next':''}. Wrong: they lose <b>${clueValue()}</b>, and ${stealMany()&&othersLeft()?'the other teams can still steal':'the answer shows'}.`:`${how}${T(a)} answers. Right: tap <b>Correct</b>. Not right, or no answer: tap <b>Open the steal</b>. ${T(a)} loses nothing.`;
+    if(stealOn())return S.stole?`${S.timeUp?'Time’s up. ':''}${T(a)} is stealing. Right: they win <b>${clueValue()}</b>${classic()?' and pick next':''}. Wrong: they lose <b>${clueValue()}</b>, and ${stealMany()&&othersLeft()?'the other teams can still steal':'the answer shows'}.`:`${how}${T(a)} answers. Right: tap <b>Correct</b>. Wrong: tap <b>Wrong</b>. They lose <b>${clueValue()}</b>, and the other teams can steal.`;
     if(passFlow()&&othersLeft())return S.timeUp?`Time’s up. Tap <b>Pass</b>${nextName()?` so ${T(upNext())} can try`:''}.`:`${how}${T(a)} answers. Right: tap <b>Correct</b>. Not right, or no answer: tap <b>Pass</b>. No points are lost.`;
     if(classic())return `${S.timeUp?'Time’s up. ':how}${T(a)} is the last team to try. Tap <b>Correct</b> or <b>Wrong</b>, and the answer shows.`;
     return `${how}${T(a)} answers. Tap <b>Correct</b> or <b>Wrong</b>.`}
@@ -1979,7 +1978,7 @@ function clueOverlay(){
   return `<div class="overlay" role="dialog" aria-label="Clue"><div class="ov-in">
     <div class="row"><span class="eyebrow">${esc(g.cats[c.c].name)} · ${dd?'Daily Double · wager '+val:val+' points'}${cl.from?` · from ${esc(cl.from)}`:''}</span><div class="spacer"></div>
       ${!S.revealed&&!dd?'<button class="btn-sm btn-ghost" data-act="swap">Swap for a random question</button>':''}</div>
-    ${guideHTML(passFlow()&&ans!=null&&!S.revealed&&!othersLeft()?'<button class="btn-sm btn-ghost" data-act="pass-turn">No answer: show it, no points lost</button>':stealOn()&&S.stole&&ans!=null&&!S.revealed?'<button class="btn-sm btn-ghost" data-act="steal-undo">Wrong team? Go back</button>':'')}
+    ${guideHTML(passFlow()&&ans!=null&&!S.revealed&&!othersLeft()?'<button class="btn-sm btn-ghost" data-act="pass-turn">No answer: show it, no points lost</button>':stealOn()&&!S.stole&&ans!=null&&!S.revealed?'<button class="btn-sm btn-ghost" data-act="pass-turn">No answer: open the steal, no points lost</button>':stealOn()&&S.stole&&ans!=null&&!S.revealed?'<button class="btn-sm btn-ghost" data-act="steal-undo">Wrong team? Go back</button>':'')}
     ${orderHTML(orderState())}${cl.m?tvSoundNote():''}
     ${cl.img?picHTML(cl.img,0,0):''}
     ${flipHTML(Object.assign({key:'c'+g.cats[c.c].name+cl.q+c.r,back:isBack(),act:'flip',answer:S.revealed?(cl.a||'(see questions.js)'):null,
@@ -1993,7 +1992,7 @@ function clueOverlay(){
     ${timerHTML()}
     ${S.stealOpen&&ans==null&&!S.revealed?stealPanel(left,val):(passFlow()||stealOn())&&ans!=null&&!S.judged[ans]&&store.get('xjs.guide',true)!==false?'':`<div class="card" style="gap:10px">
       ${ans!=null?`<span class="eyebrow">Answering now</span><span class="answering">${esc(S.teams[ans].name)}</span>
-        <div class="row">        ${S.settings.allowPass!==false&&!passFlow()&&!stealOn()&&!dd&&!S.revealed&&!S.scored[ans]?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
+        <div class="row">        ${stealOn()&&!S.stole&&!S.revealed&&!S.scored[ans]?'<button class="btn-ghost" data-act="pass-turn">No answer: open the steal, no points lost</button>':''}${S.settings.allowPass!==false&&!passFlow()&&!stealOn()&&!dd&&!S.revealed&&!S.scored[ans]?`<button class="btn-ghost" data-act="pass-turn">Pass (no penalty)</button>`:''}
 </div>
         ${!classic()&&!stealOn()&&!dd&&!S.revealed&&!(S.passes>0)&&left.length?(mode==='turns'?`<span class="eyebrow">Pass this question to (one pass per question)</span><div class="row">${left.map(i=>`<button class="btn-sm" data-act="pass" data-i="${i}">${esc(S.teams[i].name)}</button>`).join('')}</div>`:'<div class="row"><button data-act="pass" data-i="-1">Reopen buzzers for other teams (one time)</button></div>'):''}
         ${!classic()&&S.passes>0&&!S.revealed&&!dd?'<span class="note">This question has already been passed once.</span>':''}
