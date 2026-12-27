@@ -58,6 +58,8 @@ A random board has one song category, one Christmas, one Faith (Christian), one 
 
 Tap **Pick my own categories**, choose 1 to 5 categories, type a name and tap **Save template**. Use it any time from **⭐ My templates**. If a template has fewer than 5 categories, random ones fill the rest. You can also save the board you're playing from the host screen. Templates are saved on that device only. Each new game still draws different questions.
 
+**View questions:** tap **👁 View questions** on any category (or **👁 View all questions**) on the setup screen, or in the host’s **Settings → Board & questions**, to read every question by value. Answers stay hidden until you tap **Show answer**. Only that device shows them, never the TV board.
+
 The game remembers which questions this device has used and saves them for last, so your next game is different. The game comes with about 1,500 questions and 110 song clips, with several at every value in each category.
 
 ### Song categories
