@@ -122,7 +122,7 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 ### Daily Double
 
 - One hidden clue each game is a Daily Double. It always goes to the team that picked it, and only that team answers.
-- Before seeing the clue, the team bets between 5 points and its score, or up to 500 points if its score is lower than that. Anyone on that team can type the wager on their phone, or the host can type it on the iPad. Either can change it until the host taps **Show the clue**.
+- Before seeing the clue, the team bets between 5 points and its score, or up to 500 points if its score is lower than that. That includes teams below zero. The host, TV and phones show the limit and what the score becomes if they're right or wrong. Anyone on that team can type the wager on their phone, or the host can type it on the iPad. Either can change it until the host taps **Show the clue**.
 - The wager shows in big numbers on the TV and on every phone as soon as it's set.
 - A right answer adds the bet, and a wrong answer subtracts it. The clue's face value doesn't count.
 

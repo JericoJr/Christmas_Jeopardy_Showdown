@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612262215-g6"></script>
-<script src="questions.js?v=202612262215-g6"></script>
+<script src="images.js?v=202612262230-g7"></script>
+<script src="questions.js?v=202612262230-g7"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -237,6 +237,8 @@ body.tuning{padding-bottom:62vh}
 .artbox.tvsize{max-width:min(900px,100%)}
 .artbox svg,.artbox img{display:block;width:100%;height:100%;object-fit:cover}
 .artbox.zoom svg,.artbox.zoom img{transform-origin:var(--fx) var(--fy);animation:zoomout 28s cubic-bezier(.2,.6,.3,1) forwards;animation-delay:var(--zd,0s)}
+.wg{display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:6px auto 0}.wglim{display:flex;gap:8px 28px;justify-content:center;flex-wrap:wrap;font-size:18px}.wglim b{color:var(--gold)}.wgout{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wgout>div{border:2px solid var(--good);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:2px;background:var(--stage2);color:var(--text)}.wgout>.wgno{border-color:var(--bad)}.wgout b{font-size:clamp(20px,3.4vw,38px);color:var(--good)}.wgout .wgno b{color:var(--bad)}.wgout small{font-size:14px;font-weight:700}.wgfix{color:var(--gold);text-align:center;font-weight:700}
+body.tvfit .wg{font-size:clamp(14px,2.4vh,26px);gap:1.2vh;margin:0 auto}body.tvfit .tvbox:has(.wg) .dd{font-size:clamp(34px,11vh,110px)}body.tvfit .tvbox:has(.wg) .ddwager b{font-size:clamp(30px,8vh,80px)}body.tvfit .tvbox:has(.wg){padding-top:1.4vh;padding-bottom:1.4vh}body.tvfit .wglim{font-size:clamp(16px,3.2vh,32px)}body.tvfit .wgout b{font-size:clamp(22px,5vh,54px)}body.tvfit .wgout small{font-size:clamp(14px,2.4vh,24px)}
 .ddwager{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
 .ddwager b{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,9vw,96px);color:var(--gold);line-height:1}
 .hintbox{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}.hintbox.given{border-style:solid;border-color:var(--gold)}
@@ -651,7 +653,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612262215-g6';
+const APP_VERSION='202612262230-g7';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1421,6 +1423,14 @@ function createGame(){
 const curClue=()=>S.cur?S.game.cats[S.cur.c].clues[S.cur.r]:null;
 const isDD=()=>!!(S.cur&&S.dds.some(d=>d[0]===S.cur.c&&d[1]===S.cur.r));
 function ddMax(){const t=S.ddTeam;return Math.max(500,t!=null&&S.teams[t]?S.teams[t].score:0)}
+/* what a Daily Double wager would do, shown on the host, the TV and the phones */
+const num=n=>n<0?'−'+Math.abs(n):String(n);
+function ddFix(v,max){const w=parseInt(v,10);return w>=0?Math.max(5,Math.min(max,w)):null}
+function wagerHTML(name,score,max,raw){const w=ddFix(raw,max),typed=parseInt(raw,10),v=w??max,no=w==null;
+  return `<div class="wg"><div class="wglim"><span>${esc(name)} has <b>${num(score)}</b></span><span>Can bet <b>5 to ${max}</b></span></div>
+    <div class="wgout"><div class="wgok"><small>✓ ${no?'Most they can win':'If right, they win'}</small><b>+${v}</b><span>${w==null?'':'score becomes '}${w==null?`${num(score)} → ${num(score+v)}`:num(score+v)}</span></div><div class="wgno"><small>✗ ${no?'Most they can lose':'If wrong, they lose'}</small><b>−${v}</b><span>${w==null?`${num(score)} → ${num(score-v)}`:'score becomes '+num(score-v)}</span></div></div>
+    ${w!=null&&typed!==w?`<span class="wgfix">${typed>max?`The most they can wager is ${max}, so it counts as ${max}.`:'The least they can wager is 5, so it counts as 5.'}</span>`:''}</div>`}
+const ddWhy=(score,max)=>max>500?'They can bet up to their whole score.':`Any team with less than 500 points${score<0?', even below zero,':''} can still bet up to 500.`;
 function clueValue(){if(isDD())return parseInt(S.ddWager,10)||0;return VALUES[S.cur.r]}
 function resetTimer(run){const len=S.settings.timer*1000;S.tmr={len,left:len,run:!!run,end:run?Date.now()+len:0};S.timeUp=false}
 function tLeft(){return S.tmr.run?Math.max(0,S.tmr.end-Date.now()):S.tmr.left}
@@ -1495,7 +1505,7 @@ function publicState(){
     loose:Object.entries(S.members).filter(([,m])=>!m.team||teamIdx(m.team)<0).map(([p,m])=>({p,n:m.name})),
     first:S.first&&Date.now()-S.first.at<4500?{name:(S.teams[S.first.t]||{}).name||'',left:4500-(Date.now()-S.first.at)}:null,tvSize:S.tvSizeN?hostTvSize():null,tvSizeN:S.tvSizeN||0,allowPass:S.settings.allowPass!==false,stealOpen:!!S.stealOpen,ord:orderState(),vol:Object.assign({},VOL_DEF,S.vol),fullOnly:S.fullOnly!==false,spotCheck:S.spotCheck||0,cap:0,play:S.settings.play||'players',create:S.settings.playersCreate&&!byTeams(),mode:S.settings.mode,ans:S.settings.answers,turn:S.turn,epoch:S.epoch,open:!!S.buzzOpen,
     tm:{left:tLeft(),run:!!S.tmr.run,len:S.tmr.len},music:!!S.music,tmusic:S.tmusic!==false,snd:S.sound!==false&&tvOut(),fx:S.fx||null,clip:S.clip?{n:S.clip.n,act:S.clip.act,at:S.clip.at||0}:null,hi:activeTeam()};
-  if(S.cur&&cl){st.clue={cat:g.cats[S.cur.c].name,val:clueValue(),dd:isDD(),wager:isDD()?S.ddWager:'',ddMax:isDD()?ddMax():0,ddTeam:S.ddTeam,ddBy:S.ddBy||'',
+  if(S.cur&&cl){st.clue={cat:g.cats[S.cur.c].name,val:clueValue(),dd:isDD(),wager:isDD()?String(ddFix(S.ddWager,ddMax())??''):'',ddMax:isDD()?ddMax():0,ddTeam:S.ddTeam,ddBy:S.ddBy||'',
     q:ph==='clue'?cl.q:null,h:S.hint&&ph==='clue'?cl.h:null,a:S.revealed?(cl.a||(cl.song?'':null)):null,rev:!!S.revealed,m:ph==='clue'&&cl.m?cl.m:null,img:ph==='clue'&&cl.img?cl.img:null,full:ph==='clue'&&cl.full?cl.full:null,emoji:!!cl.emoji,zoom:ph==='clue'&&cl.img&&!S.revealed&&S.cur.r>=3?S.cur.r:0,ep:S.epoch,
     who:S.answering,tried:S.tried,res:S.scored,queue:S.inbox.buzz.slice(0,6).map(p=>S.members[p]?.name||'Player')}}
   if(ph.startsWith('final')||ph==='over')st.fin={cat:g.final.cat,q:ph!=='final-cat'?g.final.q:null,h:S.hint&&ph==='final-clue'?g.final.h:null,a:(ph==='final-reveal'||ph==='over')?g.final.a:null,res:S.final.marks};
@@ -1526,9 +1536,9 @@ function applyState(st){
   if(k===PSkey)return;
   const newEp=!PS||PS.epoch!==st.epoch;PS=st;PSkey=k;
   if(view==='player'){const fn=st.fx?st.fx.n:0;if(lastFxP!=null&&fn!==lastFxP&&st.fx)flash(st.fx.k);lastFxP=fn;
-    if(newEp)pDraft.ans='';
+    if(newEp){pDraft.ans='';pDraft.dd=''}
   }
-  const a=document.activeElement;const keep=a&&['p-ans','p-wager','p-fans','p-name','p-newteam','p-rename','p-myname'].includes(a.id)&&!newEp?a.id:null;
+  const a=document.activeElement;const keep=a&&['p-ans','p-dd','p-wager','p-fans','p-name','p-newteam','p-rename','p-myname'].includes(a.id)&&!newEp?a.id:null;
   try{render()}catch(e){PSkey='';console.error(e);return}/* a failed draw is tried again with the next update */
   if(keep){const el=$('#'+keep);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}}
 }
@@ -1920,7 +1930,7 @@ function guideStep(){const T=i=>`<b>${esc((S.teams[i]||{}).name||'')}</b>`,ph=S.
   if(ph==='lobby')return !n?'Add your teams.':!displayOn()?`Open this site on the laptop, tap <b>Show the board</b> and enter <b>${esc(S.code)}</b>. Then tap <b>Start the game</b>.`:'Everything is connected. Tap <b>Start the game</b>.';
   if(!n)return 'Tap a square to open a question.';
   if(ph==='board'){if(S.used.every(c=>c.every(Boolean)))return 'The board is finished. Tap <b>Final round</b>.';return `${T(S.turn)} picks a category and a value. Tap that square.`}
-  if(ph==='dd')return `${T(S.ddTeam)} found the Daily Double. Ask for their wager, type it in, then tap <b>Show the clue</b>.`;
+  if(ph==='dd')return `${T(S.ddTeam)} found the Daily Double. Ask how much they want to bet, from <b>5 to ${ddMax()}</b>. They can win or lose up to <b>${ddMax()}</b>. Type it in, then tap <b>Show the clue</b>.`;
   if(ph==='clue'){const cl=curClue(),a=S.answering,w=Object.keys(S.scored).find(k=>S.scored[k]===1);
     if(S.revealed){const nx=w!=null?+w:((S.picker??S.turn)+1)%n;return `${w!=null?`${T(+w)} got it!`:'Nobody got it, so no one earns the points.'} Tap <b>Back to board</b>. ${classic()?T(w!=null?+w:nx):T(((S.picker??S.turn)+1)%n)} picks next.`}
     if(a==null)return S.buzzOpen||S.stealOpen?'Wait for a buzz, or tap the team that answers first.':'Every team has tried. Tap <b>Flip</b> to show the answer.';
@@ -1942,9 +1952,11 @@ function clueOverlay(){
     ${guideHTML()}${orderHTML(orderState())}
     <div class="cluebox"><div class="eyebrow" style="text-align:center">${esc(g.cats[c.c].name)}</div><div class="dd">Daily Double!</div></div>
     <div class="card"><h3>${t!=null?esc(S.teams[t].name)+' found it!':'No team to play it'}</h3>
-      <span class="note">Only the team that picked the Daily Double answers. They wager 5 up to ${max} (their score, or 500 if that’s higher). Right adds the wager, wrong subtracts it. The clue’s ${VALUES[c.r]} points don’t count.</span>
+      <span class="note">Only the team that picked the Daily Double answers. ${t!=null?ddWhy(S.teams[t].score,max):''} The wager replaces the clue’s ${VALUES[c.r]} points.</span>
+      ${t!=null?`<div id="ddprev">${wagerHTML(S.teams[t].name,S.teams[t].score,max,S.ddWager)}</div>`:''}
       ${t!=null?`<label for="ddw">Wager (5 to ${max})</label><input id="ddw" type="number" inputmode="numeric" min="5" max="${max}" value="${esc(S.ddWager)}" data-bind="ddWager">
-      <span class="note">${S.ddWager?`Wager: <b>${esc(S.ddWager)}</b>${S.ddBy?` · sent by ${esc(S.ddBy)} on ${esc(S.teams[t].name)}’s phone`:''}. Everyone can see it on the TV and their phones.`:`${esc(S.teams[t].name)} can type their wager on their phones, or you can type it here. ${esc(S.teams[t].name)} has ${S.teams[t].score} points.`}</span>`:''}
+      <div class="row" role="group" aria-label="Quick wagers">${[...new Set([100,200,300,500,max])].filter(v=>v<=max).map(v=>`<button class="btn-sm" data-act="dd-set" data-v="${v}">${v===max?(max>500?'All in: '+v:'Most: '+v):v}</button>`).join('')}</div>
+      <span class="note">${S.ddWager?`Wager: <b>${esc(S.ddWager)}</b>${S.ddBy?` · sent by ${esc(S.ddBy)} on ${esc(S.teams[t].name)}’s phone`:''}. Everyone can see it on the TV and their phones.`:`${esc(S.teams[t].name)} can type their wager on their phones, or you can type it here. If you leave it empty, the wager is 500.`}</span>`:''}
       <div class="row"><button class="btn-ghost" data-act="close-nouse">Cancel</button><div class="spacer"></div><button class="btn-gold" data-act="dd-go" ${t==null?'disabled':''}>Show the clue</button></div></div>
     </div></div>`;
   }
@@ -1994,8 +2006,8 @@ function finalOverlay(){
   const f=S.game.final,ph=S.phase;let body='';
   if(ph==='final-cat'){
     body=`<div class="cluebox"><div class="eyebrow" style="text-align:center">Final round category</div><div class="dd" style="font-size:clamp(34px,7vw,72px)">${esc(f.cat)}</div></div>
-    <div class="card"><h3>Team wagers</h3><span class="note">Each team can wager from 0 up to its current score.</span>
-      ${S.teams.map((t,i)=>`<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${t.score}</span></span><input id="fw-${i}" type="number" inputmode="numeric" min="0" max="${Math.max(0,t.score)}" style="width:120px" value="${esc(S.final.wagers[i]??'')}" data-fw="${i}" aria-label="${esc(t.name)} wager"></div>`).join('')}
+    <div class="card"><h3>Team wagers</h3><span class="note">Each team can wager from 0 up to its current score. If they’re wrong, they lose only what they wagered, so nobody drops below 0. A team at 0 or below has nothing to wager, so its score stays the same.</span>
+      ${S.teams.map((t,i)=>`<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${num(t.score)}</span></span>${t.score<=0?'<span class="muted">No points to wager</span>':`<span class="muted">0 to ${t.score}</span><input id="fw-${i}" type="number" inputmode="numeric" min="0" max="${Math.max(0,t.score)}" style="width:120px" value="${esc(S.final.wagers[i]??'')}" data-fw="${i}" aria-label="${esc(t.name)} wager">`}</div>`).join('')}
       <div id="fextra" class="col">${finalExtraHTML()}</div>
       <div class="row"><button class="btn-ghost" data-act="final-cancel">Back to board</button><div class="spacer"></div><button class="btn-gold" data-act="final-clue">Show final clue</button></div></div>`;
   }else if(ph==='final-clue'||ph==='final-reveal'){
@@ -2064,9 +2076,9 @@ function playerHTML(){
   else if(st.ph==='dd'){const c=st.clue||{},mineDD=c.ddTeam===mi,tm=st.teams[c.ddTeam];
     main=`${orderHTML(st.ord)}<div class="cluebox"><div class="eyebrow" style="text-align:center">${esc(c.cat)}</div><div class="dd">Daily Double!</div>
       ${c.wager?`<div class="ddwager"><span class="eyebrow">${mineDD?'Your team wagers':esc(tm?.name||'')+' wagers'}</span><b>${esc(c.wager)}</b></div>`:`<div class="status">${mineDD?'Your team found it!':esc(tm?.name||'The picking team')+' is choosing a wager…'}</div>`}</div>
-      ${mineDD?`<div class="card"><label for="p-dd">Your team’s wager (5 to ${c.ddMax})</label><input id="p-dd" type="number" inputmode="numeric" min="5" max="${c.ddMax}" value="${esc(pDraft.dd??'')}" data-pd="dd">
+      ${mineDD?`<div class="card"><div id="pddprev">${wagerHTML('Your team',myTeam.score,c.ddMax,pDraft.dd||c.wager).replace(/they /g,'you ').replace(/ them/g,' you')}</div><label for="p-dd">Your team’s wager (5 to ${c.ddMax})</label><input id="p-dd" type="number" inputmode="numeric" min="5" max="${c.ddMax}" value="${esc(pDraft.dd??'')}" data-pd="dd">
         <button class="btn-gold" data-act="p-dd">${c.wager?'Change wager':'Send wager'}</button>
-        <span class="note">Your team has ${myTeam.score} points, so you can bet up to ${c.ddMax}. Right adds your wager, wrong subtracts it. Anyone on your team can send it, and the host can change it.</span></div>`:''}`}
+        <span class="note">${ddWhy(myTeam.score,c.ddMax).replace('They can','You can').replace('their whole','your whole')} Anyone on your team can send it, and the host can change it.</span></div>`:''}`}
   else if(st.ph==='clue'&&st.clue){
     const c=st.clue,who=c.who,mine=who===mi,tried=(c.tried||[]).includes(mi),res=c.res||{};let act='';
     if(c.a)act=`${res[mi]===1?'<div class="big-status" style="color:var(--good)">Your team got it!</div>':res[mi]===-1?'<div class="status no">Not this time.</div>':''}`;
@@ -2080,8 +2092,8 @@ function playerHTML(){
   }else if(st.fin){
     const f=st.fin;
     if(st.ph==='final-cat')main=`<div class="cluebox"><div class="eyebrow" style="text-align:center">Final round category</div><div class="dd" style="font-size:clamp(30px,10vw,60px)">${esc(f.cat)}</div></div>
-      <div class="card"><label for="p-wager">Your team’s wager (0 to ${Math.max(0,myTeam.score)})</label><input id="p-wager" type="number" inputmode="numeric" min="0" max="${Math.max(0,myTeam.score)}" value="${esc(pDraft.wager)}" data-pd="wager">
-      <button class="btn-gold" data-act="p-wager">${pSent.wager===st.epoch?'Update wager':'Send wager'}</button>${pSent.wager===st.epoch?'<span class="note">Sent to the host. Agree on one wager with your team.</span>':''}</div>`;
+      ${myTeam.score<=0?`<div class="card"><b>Your team can’t wager</b><span class="note">You have ${num(myTeam.score)}, and the final wager comes out of points you’ve earned. Your score stays the same.</span></div>`:`<div class="card"><label for="p-wager">Your team’s wager (0 to ${Math.max(0,myTeam.score)})</label><input id="p-wager" type="number" inputmode="numeric" min="0" max="${Math.max(0,myTeam.score)}" value="${esc(pDraft.wager)}" data-pd="wager">
+      <button class="btn-gold" data-act="p-wager">${pSent.wager===st.epoch?'Update wager':'Send wager'}</button>${pSent.wager===st.epoch?'<span class="note">Sent to the host. Agree on one wager with your team.</span>':''}</div>`}`;
     else if(st.ph==='final-clue')main=`<span class="eyebrow">Final round · ${esc(f.cat)}</span>${flipHTML({key:'f'+f.q,back:false,answer:null,front:`<div class="clue" style="font-size:clamp(20px,5.5vw,34px)">${esc(f.q)}</div>${f.h?`<div class="hint">Hint: ${esc(f.h)}</div>`:''}`})}
       ${timerP()}<div class="card"><label for="p-fans">Your team’s answer</label><textarea id="p-fans" maxlength="80" data-pd="fans">${esc(pDraft.fans)}</textarea>
       <button class="btn-gold" data-act="p-fans">${pSent.fans===st.epoch?'Update answer':'Send answer'}</button>${pSent.fans===st.epoch?'<span class="note">Sent to the host.</span>':''}</div>`;
@@ -2125,7 +2137,7 @@ function displayHTML(){
       ${(st.loose||[]).length?`<div class="status muted">Still choosing: ${esc(st.loose.map(m=>m.n).join(', '))}</div>`:''}`;
   if(st.ph==='board')main=`${firstHTML(st.first&&st.first.name)}${orderHTML(st.ord)}${boardHTML(st.cats,st.used,false,st.marks,st.lastMark)}`;
   else if(st.ph==='dd'){const c=st.clue||{},tm=st.teams[c.ddTeam];main=`${orderHTML(st.ord)}<div class="tvbox"><div class="eyebrow" style="text-align:center">${esc(c.cat)}</div><div class="dd">Daily Double!</div>
-    ${tm?`<div class="ddwager">${c.wager?`<span class="eyebrow">${esc(tm.name)} wagers</span><b>${esc(c.wager)}</b>`:`<span class="status">${esc(tm.name)} is choosing a wager… (up to ${c.ddMax})</span>`}</div>`:''}</div>`}
+    ${tm?`<div class="ddwager">${c.wager?`<span class="eyebrow">${esc(tm.name)} wagers</span><b>${esc(c.wager)}</b>`:`<span class="status">${esc(tm.name)} is choosing a wager…</span>`}</div>${wagerHTML(tm.name,tm.score,c.ddMax,c.wager)}`:''}</div>`}
   else if(st.ph==='clue'&&st.clue){
     const c=st.clue,who=c.who,res=c.res||{},r=who!=null?res[who]:null;
     main=`${orderHTML(st.ord)}<div class="row"><span class="eyebrow" style="font-size:15px">${esc(c.cat)} · ${c.dd?'Daily Double · wager '+c.val:c.val+' points'}</span><div class="spacer"></div>${who!=null&&!c.rev?`<span class="answering">${esc(st.teams[who]?.name)} answering</span>`:''}</div>
@@ -2293,7 +2305,8 @@ document.addEventListener('click',e=>{
     case 'pass-turn':passTurn();commit();break;
     case 'pass':{if(S.passes>0)return;passTo(i<0?null:i);commit();break}
     case 'dd-team':S.ddTeam=i;commit();break;
-    case 'dd-go':{const t=S.ddTeam,max=Math.max(500,S.teams[t].score);let w=parseInt(S.ddWager,10);if(!(w>=5))w=Math.min(500,max);S.ddWager=String(Math.min(w,max));S.answering=t;S.phase='clue';resetTimer(S.settings.autoTimer);if(curClue().m&&S.settings.autoplay)clipCmd('play');commit();break}
+    case 'dd-set':S.ddWager=b.dataset.v;S.ddBy='';commit();break;
+    case 'dd-go':{const t=S.ddTeam;S.ddWager=String(ddFix(S.ddWager,ddMax())??500);S.answering=t;S.phase='clue';resetTimer(S.settings.autoTimer);if(curClue().m&&S.settings.autoplay)clipCmd('play');commit();break}
     case 'final':S.phase='final-cat';newEpoch();S.hint=false;S.final={wagers:{},marks:{}};S.tmr.run=false;peek=false;commit();break;
     case 'final-cancel':S.phase='board';commit();break;
     case 'use-wagers':inboxList('wag').forEach(x=>{S.final.wagers[x.team]=x.v});saveHost();render();break;
@@ -2338,10 +2351,10 @@ document.addEventListener('input',e=>{
   if(d.tpl){tplName=t.value;return}
   if(d.st!==undefined){teamNames()[+d.st]=t.value;saveSetup();return}
   if(d.vol&&S){S.vol=Object.assign({},VOL_DEF,S.vol,{[d.vol]:+t.value});store.set('xjs.vols',S.vol);applyVolumes();saveHost();broadcastSoon();document.querySelectorAll(`[data-volv="${d.vol}"]`).forEach(x=>x.textContent=Math.round(+t.value*100)+'%');return}
-  if(d.bind==='ddWager'){S.ddWager=t.value;S.ddBy='';saveHost();broadcastSoon()}
+  if(d.bind==='ddWager'){S.ddWager=t.value;S.ddBy='';{const el=$('#ddprev'),k=S.ddTeam;if(el&&k!=null)el.innerHTML=wagerHTML(S.teams[k].name,S.teams[k].score,ddMax(),S.ddWager)}saveHost();broadcastSoon()}
   else if(d.fw!==undefined){S.final.wagers[+d.fw]=t.value;saveHost()}
   else if(d.p){P[d.p]=d.p==='code'?t.value.toUpperCase():t.value;if(d.p==='code')t.value=P.code}
-  else if(d.pd){pDraft[d.pd]=t.value}
+  else if(d.pd){pDraft[d.pd]=t.value;if(d.pd==='dd'){const el=$('#pddprev'),c=PS&&PS.clue,m=c&&PS.teams[c.ddTeam];if(el&&m)el.innerHTML=wagerHTML('Your team',m.score,c.ddMax,t.value||c.wager).replace(/they /g,'you ')}}
   else if(d.d){D.code=t.value.toUpperCase();t.value=D.code}
   else if(d.music==='vol'){Music.vol(+t.value)}
   else if(d.songpos!==undefined){songDrag=true;songDragAt=Date.now();paintSongPos()}
