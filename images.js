@@ -55,6 +55,17 @@
     'benin':flag(r(0,0,144,240,'#008751')+r(144,0,216,120,'#fcd116')+r(144,120,216,120,'#e8112d')),
     'palau':flag(r(0,0,360,240,'#0099ff')+'<circle cx="157" cy="120" r="72" fill="#ffff00"/>'),
     'laos':flag(bands([['#ce1126',1],['#002868',2],['#ce1126',1]])+'<circle cx="180" cy="120" r="48" fill="#ffffff"/>'),
+    'cuba':flag(bands([['#002a8f',1],['#ffffff',1],['#002a8f',1],['#ffffff',1],['#002a8f',1]])+'<polygon points="0,0 208,120 0,240" fill="#cb1515"/>'+star(69,122,38,0,'#ffffff')),
+    'czechia':flag(bands([['#ffffff',1],['#d7141a',1]])+'<polygon points="0,0 180,120 0,240" fill="#11457e"/>'),
+    'chile':flag(bands([['#ffffff',1],['#d52b1e',1]])+r(0,0,120,120,'#0039a6')+star(60,63,33,0,'#ffffff')),
+    'ghana':flag(bands([['#ce1126',1],['#fcd116',1],['#006b3f',1]])+star(180,124,40,0,'#000000')),
+    'cameroon':flag(bands([['#007a5e',1],['#ce1126',1],['#fcd116',1]],true)+star(180,124,38,0,'#fcd116')),
+    'bahamas':flag(bands([['#00778b',1],['#ffc72c',1],['#00778b',1]])+'<polygon points="0,0 208,120 0,240" fill="#000000"/>'),
+    'senegal':flag(bands([['#00853f',1],['#fdef42',1],['#e31b23',1]],true)+star(180,124,38,0,'#00853f')),
+    'gambia':flag(bands([['#ce1126',6],['#ffffff',1],['#0c1c8c',4],['#ffffff',1],['#3a7728',6]])),
+    'suriname':flag(bands([['#377e3f',2],['#ffffff',1],['#b40a2d',4],['#ffffff',1],['#377e3f',2]])+star(180,124,44,0,'#ecc81d')),
+    'burkina-faso':flag(bands([['#ef2b2d',1],['#009e49',1]])+star(180,124,40,0,'#fcd116')),
+    'car':flag(bands([['#003082',1],['#ffffff',1],['#289728',1],['#ffce00',1]])+r(150,0,60,240,'#d21034')+star(56,31,24,0,'#ffce00')),
     'mauritius':flag(bands([['#ea2839',1],['#1a206d',1],['#ffd500',1],['#00a551',1]]))
   };
 })();

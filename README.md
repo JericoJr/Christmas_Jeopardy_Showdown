@@ -60,7 +60,7 @@ Tap **Pick my own categories**, choose 1 to 5 categories, type a name and tap **
 
 **View questions:** tap **👁 View questions** on any category (or **👁 View all questions**) on the setup screen, or in the host’s **Settings → Board & questions**, to read every question by value. Answers stay hidden until you tap **Show answer**. Only that device shows them, never the TV board.
 
-The game remembers which questions this device has used and saves them for last, so your next game is different. The game comes with about 1,500 questions and 110 song clips, with several at every value in each category.
+The game remembers which questions this device has used and saves them for last, so your next game is different. The game comes with more than 1,650 questions and 110 song clips, with several at every value in each category.
 
 ### Song categories
 
