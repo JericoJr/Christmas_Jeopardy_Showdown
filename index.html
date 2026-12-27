@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612262020-g4"></script>
-<script src="questions.js?v=202612262020-g4"></script>
+<script src="images.js?v=202612262200-g5"></script>
+<script src="questions.js?v=202612262200-g5"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -467,7 +467,7 @@ function judge(text,clue){
 }
 
 /* ---------- local state ---------- */
-const DEF_SET={allowPass:true,steal:'order',rules:'classic',autoplay:false,level:'all',mode:'turns',answers:'voice',auto:true,timer:30,autoTimer:true,hintHalf:true,wrongLose:false,cap:0,dd:1,playersCreate:true,play:'players'};
+const DEF_SET={allowPass:true,steal:'order',rules:'classic',autoplay:false,level:'all',mode:'turns',answers:'voice',auto:true,timer:30,autoTimer:true,wrongLose:false,cap:0,dd:1,playersCreate:true,play:'players'};
 /* ---------- shared question bank: categories and questions added inside the game ----------
    Every item is one small record. Each open copy of the game keeps all of them on its own device and passes them on
    live through free public message relays (MQTT), so whoever opens the game gets the latest ones. The newest edit wins. */
@@ -650,7 +650,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612262020-g4';
+const APP_VERSION='202612262200-g5';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1420,7 +1420,7 @@ function createGame(){
 const curClue=()=>S.cur?S.game.cats[S.cur.c].clues[S.cur.r]:null;
 const isDD=()=>!!(S.cur&&S.dds.some(d=>d[0]===S.cur.c&&d[1]===S.cur.r));
 function ddMax(){const t=S.ddTeam;return Math.max(500,t!=null&&S.teams[t]?S.teams[t].score:0)}
-function clueValue(){if(isDD())return parseInt(S.ddWager,10)||0;const v=VALUES[S.cur.r];return S.hint&&S.settings.hintHalf?Math.round(v/2):v}
+function clueValue(){if(isDD())return parseInt(S.ddWager,10)||0;return VALUES[S.cur.r]}
 function resetTimer(run){const len=S.settings.timer*1000;S.tmr={len,left:len,run:!!run,end:run?Date.now()+len:0};S.timeUp=false}
 function tLeft(){return S.tmr.run?Math.max(0,S.tmr.end-Date.now()):S.tmr.left}
 function newEpoch(){S.epoch++;S.inbox={buzz:[],ans:{},wag:{},fans:{}};S.judged={}}
@@ -1684,7 +1684,6 @@ function setupHTML(){
     <div class="opt"><span class="lbl">Timer</span>${segHTML('timer',[[15,'15s'],[20,'20s'],[30,'30s'],[45,'45s'],[60,'60s']])}</div>
     <label class="toggle"><input type="checkbox" id="opt-ap" data-opt="autoplay" ${st.autoplay?'checked':''}>Play song clips automatically when a clue opens (off: the host taps Play clip)</label>
     <label class="toggle"><input type="checkbox" id="opt-at" data-opt="autoTimer" ${st.autoTimer?'checked':''}>Start the timer when a clue opens</label>
-    <label class="toggle"><input type="checkbox" id="opt-hh" data-opt="hintHalf" ${st.hintHalf?'checked':''}>Using a hint makes the clue worth half</label>
     ${st.rules==='order'?`<label class="toggle"><input type="checkbox" id="opt-wl" data-opt="wrongLose" ${st.wrongLose?'checked':''}>Wrong answers lose points</label>`:''}
     <div class="opt"><span class="lbl">Daily Doubles</span>${segHTML('dd',[[0,'None'],[1,'1'],[2,'2']])}</div>
   </div></details>
@@ -1888,8 +1887,8 @@ function answerBox(a){
 const hideAns=()=>S.tv||(S.phase==='clue'&&!!(curClue()||{}).song);
 function hintRow(h){
   if(!h)return '';
-  if(S.hint)return `<div class="note" style="text-align:center">Hint shown to everyone${S.settings.hintHalf&&!isDD()?' · clue now worth half':''}</div>`;
-  return `<div class="row"><span class="note" style="flex:1;min-width:0">Hint: ${!hideAns()||peek?esc(h):'hidden'}</span><button class="btn-sm" data-act="hint">Give hint${S.settings.hintHalf&&!isDD()?' (half points)':''}</button></div>`;
+  if(S.hint)return `<div class="note" style="text-align:center">Hint shown to everyone</div>`;
+  return `<div class="row"><span class="note" style="flex:1;min-width:0">Hint: ${!hideAns()||peek?esc(h):'hidden'}</span><button class="btn-sm" data-act="hint">Give hint</button></div>`;
 }
 function answersHTML(){
   if(S.settings.answers!=='typed')return '';
