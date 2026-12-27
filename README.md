@@ -114,10 +114,9 @@ In both styles, any player on the picking team can tap a clue on their phone to 
 ### Pass and steal
 
 - **Pass** (on by default): the team that's answering can pass with no penalty, from the host screen or any of its players' phones. The question moves on as if they'd missed it, but no points are lost. Passing isn't allowed on a Daily Double. On the TV show nobody passes; contestants just don't buzz, and only a wrong answer costs points, so passing works the same way.
-- **Steal** (setup › After a wrong answer):
-  - **Next team in order** (default): after a miss or a pass, the next team in turn order gets to answer.
-  - **Any team can buzz to steal**: after a miss or a pass, every team that hasn't tried gets a BUZZ button on their phones, and the fastest team answers. This is how the TV show works. The TV board shows "Steal! Buzz in now," and the turn-order graphic marks who can steal.
-- A team that steals correctly earns the points and picks next. In Classic Jeopardy a wrong steal still loses the points.
+- **If the team can't answer** (setup › Rules, or during a game in Settings › Game options):
+  - **Pass to each team** (default): the next team in turn order gets to answer, and so on.
+  - **Steal:** the team that picked answers first and never loses points. If they miss or don't answer, the host taps **Open the steal**. Any other team can take it, by buzzing on a phone or by the host tapping their name, but only one team gets to try. Right wins the points and the next pick. Wrong loses the points, and the answer shows. If nobody steals, tap **Nobody steals**: the answer shows and no one loses points.
 
 ### Daily Double
 
