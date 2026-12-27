@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
-<script src="images.js?v=202612262200-g5"></script>
-<script src="questions.js?v=202612262200-g5"></script>
+<script src="images.js?v=202612262215-g6"></script>
+<script src="questions.js?v=202612262215-g6"></script>
 <style>
 html{{-webkit-text-size-adjust:100%}}
 body{{margin:0;padding-top:max(16px,env(safe-area-inset-top,0px))}}
@@ -239,6 +239,7 @@ body.tuning{padding-bottom:62vh}
 .artbox.zoom svg,.artbox.zoom img{transform-origin:var(--fx) var(--fy);animation:zoomout 28s cubic-bezier(.2,.6,.3,1) forwards;animation-delay:var(--zd,0s)}
 .ddwager{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
 .ddwager b{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,9vw,96px);color:var(--gold);line-height:1}
+.hintbox{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}.hintbox.given{border-style:solid;border-color:var(--gold)}
 .catcell{display:flex;flex-direction:column;gap:4px}.catcell>button:first-child{flex:1}.catpick button.catview{display:block;flex:none;text-align:center;font-weight:600;padding:8px;min-height:40px}
 #qv{position:fixed;inset:0;z-index:90;background:var(--stage);overflow-y:auto;-webkit-overflow-scrolling:touch}#qv[hidden]{display:none}
 .qvin{max-width:860px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -650,7 +651,7 @@ if(!PRESETS.some(p=>p.id===setup.preset))setup.preset='random';
 setup.pick=(setup.pick||[]).filter(id=>BANK.some(b=>b.id===id));
 let spotOpen=false,volOpen=false,netOpen=false,cidDraft='';
 /* TV board size, remembered on the TV laptop: 90% by default so nothing gets cut off on a TV */
-const APP_VERSION='202612262200-g5';
+const APP_VERSION='202612262215-g6';
 const TV_SIZES=[0.7,0.75,0.8,0.85,0.9,0.95,1];
 const tvSize=()=>{const v=+D.tvSize;return TV_SIZES.includes(v)?v:0.9};
 function applyTvSize(){const z=view==='display'?tvSize():1;try{document.body.style.setProperty('--tvz',z)}catch{}}
@@ -1431,7 +1432,7 @@ async function songTitle(id){if(titleCache[id])return titleCache[id];
 function fillSongTitles(){if(!S)return;S.game.cats.forEach(cat=>cat.clues.forEach(cl=>{if(cl.song&&cl.m&&cl.m.spotify&&!cl.a){songTitle(cl.m.spotify).then(t=>{if(t&&S&&!cl.a){cl.a=t;cl.alt=t.toLowerCase().replace(/\s*[\(\[-].*$/,'')+'|'+t.toLowerCase();commit()}})}}))}
 function openTile(c,r){setTimeout(hostCue,0);
   if(S.used[c][r])return;
-  S.cur={c,r};S.revealed=false;S.flipped=true;S.hint=false;peek=false;newEpoch();S.scored={};S.tried=[];S.passed={};S.ddWager='';S.ddBy='';S.spos={pos:0,dur:0,paused:true,at:Date.now()};S.picker=S.turn;
+  S.cur={c,r};S.revealed=false;S.flipped=true;S.hint=false;peek=false;hintPeek='';newEpoch();S.scored={};S.tried=[];S.passed={};S.ddWager='';S.ddBy='';S.spos={pos:0,dur:0,paused:true,at:Date.now()};S.picker=S.turn;
   const hasT=S.teams.length>0;if(S.turn>=S.teams.length)S.turn=0;S.answering=S.settings.mode==='turns'&&hasT?S.turn:null;S.ddTeam=hasT?S.turn:null;
   if(isDD()){S.phase='dd';S.buzzOpen=false;resetTimer(false);}
   else{S.phase='clue';S.stealOpen=false;S.buzzOpen=S.settings.mode==='buzz';resetTimer(S.settings.autoTimer);if(curClue().m&&S.settings.autoplay)clipCmd('play')}
@@ -1885,10 +1886,13 @@ function answerBox(a){
 }
 /* song titles stay hidden on the host too, until you peek or flip */
 const hideAns=()=>S.tv||(S.phase==='clue'&&!!(curClue()||{}).song);
+/* the host always reads the hint before giving it. When the screen is mirrored (S.tv) it takes a tap */
+let hintPeek='';
 function hintRow(h){
   if(!h)return '';
-  if(S.hint)return `<div class="note" style="text-align:center">Hint shown to everyone</div>`;
-  return `<div class="row"><span class="note" style="flex:1;min-width:0">Hint: ${!hideAns()||peek?esc(h):'hidden'}</span><button class="btn-sm" data-act="hint">Give hint</button></div>`;
+  if(S.hint)return `<div class="hintbox given"><span class="eyebrow">Hint · everyone can see this</span><span>${esc(h)}</span></div>`;
+  const see=!S.tv||peek||hintPeek===h;
+  return `<div class="hintbox"><span class="eyebrow">Hint · only you see this</span><div class="row"><span style="flex:1;min-width:0">${see?esc(h):'Hidden while this screen is mirrored'}</span>${S.tv&&!peek?`<button class="btn-sm" data-act="hintpeek">${see?'Hide':'See hint first'}</button>`:''}<button class="btn-sm" data-act="hint">Show hint to everyone</button></div></div>`;
 }
 function answersHTML(){
   if(S.settings.answers!=='typed')return '';
@@ -1999,7 +2003,7 @@ function finalOverlay(){
     body=`<span class="eyebrow">Final round · ${esc(f.cat)}</span>
     ${flipHTML({key:'f'+f.q,back:rev&&S.flipped!==false,act:rev?'flip':'final-reveal',answer:rev?f.a:null,front:`<div class="clue">${esc(f.q)}</div>${S.hint&&f.h?`<div class="hint">Hint: ${esc(f.h)}</div>`:''}`})}
     ${answerBox(f.a)}
-    ${!rev&&f.h&&!S.hint?`<div class="row"><span class="note" style="flex:1;min-width:0">Hint: ${!S.tv||peek?esc(f.h):'hidden'}</span><button class="btn-sm" data-act="hint">Give hint</button></div>`:''}
+    ${!rev&&f.h&&!S.hint?hintRow(f.h):''}
     ${!rev?timerHTML():''}
     <div class="card" id="fextra">${finalExtraHTML()}</div>
     ${rev?`<div class="col"><div class="eyebrow">Mark each team (tap again to undo)</div>${S.teams.map((t,i)=>{const w=parseInt(S.final.wagers[i],10)||0;return `<div class="scorerow"><span class="nm">${esc(t.name)} <span class="muted">${t.score} · wagered ${w}</span></span>
@@ -2224,7 +2228,7 @@ document.addEventListener('click',e=>{
     case 'close':closeTile();break;
     case 'close-nouse':S.cur=null;S.phase='board';commit();break;
     case 'adj':S.teams[i].score+=+b.dataset.v;commit();break;
-    case 'tv':S.tv=!S.tv;peek=false;commit();break;
+    case 'tv':S.tv=!S.tv;peek=false;hintPeek='';commit();break;
     case 'sound':S.sound=S.sound===false;commit();break;
     case 'music':S.music=!S.music;store.set('xjs.music',S.music);commit();break;
     case 'music-pref':{const on=!musicOn();store.set('xjs.music',on);if(S){S.music=on;if(on)S.sound=true;saveHost()}render();break}
@@ -2267,6 +2271,7 @@ document.addEventListener('click',e=>{
     case 'd-unlock':audio();Spot.load(()=>{});if(Music.spot)ThemeSpot.start();updateSoundWarn();break;
     case 'd-sound':D.mute=!D.mute;saveDisplay();displayAudio();render();break;
     case 'peek':peek=!peek;render();break;
+    case 'hintpeek':{const cl=S.phase==='final-clue'?S.game.final:curClue(),h=(cl||{}).h||'';hintPeek=hintPeek===h?'':h;render();break}
     case 'hint':S.hint=true;commit();break;
     case 'flip':if(S.phase==='final-reveal'||S.revealed){S.flipped=S.flipped===false;commit();break}
     /* falls through */
